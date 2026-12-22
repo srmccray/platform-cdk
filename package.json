@@ -1,0 +1,32 @@
+{
+  "name": "@srmccray/platform-cdk",
+  "version": "0.1.0",
+  "description": "Reusable AWS CDK serverless constructs (GitHub OIDC, CloudFront/S3 SPA + HTTP API v2 edge routing, ARM64 Docker Lambda, CloudWatch/SNS monitoring) for the srmccray polyrepo.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check:dist": "npm run build && git diff --exit-code dist",
+    "typecheck": "tsc --noEmit",
+    "test:ts": "ts-node --transpile-only tests/smoke.test.ts",
+    "test": "npm run typecheck && npm run test:ts"
+  },
+  "peerDependencies": {
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "aws-cdk": "2.1151.0",
+    "aws-cdk-lib": "2.279.0",
+    "cdk-nag": "2.38.2",
+    "constructs": "10.8.1",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

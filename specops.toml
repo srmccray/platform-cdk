@@ -1,0 +1,59 @@
+[project]
+name = "platform-cdk"
+repo = "https://github.com/srmccray/platform-cdk.git"
+docs_dir = "docs/project"
+site_output = "site"
+
+[architecture]
+file_length_limit = 500
+buffer_target = 10
+buffer_warning_threshold = 6
+
+components = [
+  { id = "oidc", name = "GitHub OIDC Bootstrap Stack & Least-Privilege Deploy/Preflight Roles", path = "src/oidc" },
+  { id = "domain", name = "Optional Custom Domain ACM & Route53 CloudFront Alias Helpers", path = "src/domain" },
+  { id = "edge_routing", name = "Scope-Attaching HTTP API v2, CloudFront OAC, SPA Rewrite & Route Throttling", path = "src/edge-routing" },
+  { id = "monitoring", name = "CloudWatch Lambda/HTTP API Alarms & SNS Notification Construct", path = "src/monitoring" },
+  { id = "serverless_api", name = "ARM64 Container Lambda, Live Alias, ECR Lifecycle & Standard CfnOutputs", path = "src/serverless-api" }
+]
+
+[vertical_slices]
+slices = [
+  { type = "spike", name = "Architectural Spike", prefix = "SPIKE:", requires_adr = true },
+  { type = "domain", name = "Domain Model & State Handlers" },
+  { type = "api", name = "Public API Contracts" },
+  { type = "ui", name = "User Interface & Component Stories" },
+  { type = "test", name = "Blackbox Frontdoor Test Suite" }
+]
+
+[quality]
+testing_style = "blackbox-frontdoor"
+require_bdd = true
+preflight = [
+  "uv lock --check",
+  "uv run spec-ops health",
+  "uv run spec-ops health --architecture",
+  "npm run typecheck",
+  "npm test",
+  "uv run pytest"
+]
+
+[execution]
+agent_command = "agy --dangerously-skip-permissions -p {prompt}"
+agent_max_attempts = 3
+git_branch_prefix = "feat/"
+backlog_isolation = true
+
+target_agents = ["antigravity", "claude", "cursor"]
+
+[profiles]
+installed = ["core", "bdd", "ddd", "security"]
+version = "0.1.0"
+
+[security]
+secret_scanning = true
+lockfile_immutability = true
+enforce_lockfile = true
+sandbox_enabled = true
+allowed_commands = ["pytest", "git", "uv", "npm", "npx"]
+reporting_contact = "security@example.com"

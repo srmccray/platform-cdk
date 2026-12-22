@@ -1,0 +1,22 @@
+[project]
+name = "platform-cdk-specops"
+version = "0.1.0"
+description = "SpecOps verification and BDD harness for @srmccray/platform-cdk."
+readme = "docs/index.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.177.1",
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "pytest-bdd==9.0.1",
+    "ruff==0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests_bdd"]
+addopts = "-q --strict-markers"

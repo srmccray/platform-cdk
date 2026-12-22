@@ -1,0 +1,49 @@
+# CDK Extraction & CloudFormation Logical-ID Migration Map
+
+This reference documents the exact CloudFormation logical IDs, `CfnOutput` keys, and installation contract needed so `identity-service`, `movie-ranking-v2`, and Project #3 share `@srmccray/platform-cdk` with zero CloudFormation resource replacements.
+
+---
+
+## 1. Logical-ID & Output Parity Table
+
+| Resource / Output | `IdentityServiceStack` (Override) | `MovieRankingV2Stack` (Override) | Project #3 Default |
+|---|---|---|---|
+| S3 Bucket | `PortalBucket` | `SiteBucket` | `SiteBucket` |
+| CloudFront Distribution | `Distribution` | `SiteDistribution` | `SiteDistribution` |
+| CloudFront OAC | Explicit `PortalOAC` | Implicit OAC | Implicit OAC |
+| API Gateway Integration | `LambdaIntegration` | `ApiLambdaIntegration` | `ApiLambdaIntegration` |
+| HTTP API | `HttpApi` | `HttpApi` | `HttpApi` |
+| SPA Rewrite Function | `SpaRewriteFunction` | `SpaRewriteFunction` | `SpaRewriteFunction` |
+| ECR Repository | `ApiRepository` | `ApiRepository` | `ApiRepository` |
+| Lambda Function | `ApiFunction` | `ApiFunction` | `ApiFunction` |
+| Lambda Live Alias | `LiveAlias` | `LiveAlias` | `LiveAlias` |
+| Bucket Output Key | `PortalBucketName` | `SiteBucketName` | `SiteBucketName` |
+| URL Output Key | `CustomDomainUrl` | `DomainUrl` | `DomainUrl` |
+| API Output Key | `HttpApiUrl` | `HttpApiEndpoint` | `HttpApiEndpoint` |
+
+---
+
+## 2. Consuming `@srmccray/platform-cdk` Under `ignore-scripts=true`
+
+Consumer `infra/package.json` pins `@srmccray/platform-cdk` by immutable 40-char commit SHA:
+
+```json
+{
+  "dependencies": {
+    "@srmccray/platform-cdk": "git+https://github.com/srmccray/platform-cdk.git#<40-char-sha>",
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1"
+  }
+}
+```
+
+Because `platform-cdk` commits compiled `dist/index.js` and `dist/index.d.ts` (enforced by `npm run check:dist`), `npm ci --ignore-scripts` installs and resolves TypeScript types without executing any install-time scripts.
+
+---
+
+## 3. Zero-Replacement Cutover Checklist
+
+1. Capture baseline synthesized template: `npx cdk synth > /tmp/before.yaml`.
+2. Switch `infra/lib/*.ts` to `@srmccray/platform-cdk` with the stack's `ids` overrides.
+3. Run `npx cdk synth > /tmp/after.yaml` and diff `/tmp/before.yaml` vs `/tmp/after.yaml`.
+4. Run `npx cdk diff` and `uv run platform-ci aws-preflight --check-diff-file /tmp/cdk-diff.txt --fail-on-replacement` in a standalone infra-only PR before merging.
