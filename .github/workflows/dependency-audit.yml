@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   dependency-audit:
-    uses: srmccray/platform-ci/.github/workflows/reusable-dependency-audit.yml@75d26c081d4d014865a7177484435d0d2f71a8d7
+    uses: srmccray/platform-ci/.github/workflows/reusable-dependency-audit.yml@cbe8dd460130e173b90ab653d7832ffef7eae526
     with:
       cooldown-days: "7"
       node-dirs: "."

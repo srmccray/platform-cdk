@@ -19,7 +19,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "75d26c081d4d014865a7177484435d0d2f71a8d7" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "cbe8dd460130e173b90ab653d7832ffef7eae526" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests_bdd"]
@@ -33,6 +33,10 @@ warn_lines = 400
 [tool.platform_ci.supply_chain]
 node_dirs = ["."]
 git_sha_packages = ["platform-ci"]
+
+[tool.platform_ci.hooks]
+# src/ is TypeScript: replace the default ruff/mypy pre-push with the repo's own gates.
+pre_push = ["uv lock --check", "npm test", "uv run pytest"]
 
 [tool.platform_ci.specops_guard]
 # Tasks integrate through `spec-ops worktree finish` (local squash-merge), not

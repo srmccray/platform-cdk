@@ -11,8 +11,12 @@ platform-cdk runs the same SHA-pinned `srmccray/platform-ci` gates as its consum
 ## Decisions
 
 - **`require_prs_on_complete = false`**: tasks integrate through `spec-ops worktree finish` (a local squash-merge), not one pull request per task. Each squash commit on `main` carries a `SpecOps-Task: TASK-XXXX` trailer, which is the audit trail. Re-enable this if the project moves to one PR per task.
-- **PRD task links** point at the bucket each task will occupy on `main`. `platform-ci invariants` (links) fails on `main` if a task moves without its PRD link moving too; fix the link in the integrating change.
-- **Hooks are not installed** (`platform-ci hooks install`, at the pinned revision). Its `commit-msg` gate requires every commit's trailer to name a task still in `backlog/refined/`, which rejects the squash commit `spec-ops worktree finish` writes on `main` (that step also moves the task to `complete/`). Its `pre-push` hook runs `mypy src` / `ruff check src tests`, which assume a Python `src/`. The trailer gate is enforced per pull request in CI (`specops-guard --verify-pr`); locally, `worktree finish` preflight runs the same checks. Tracked upstream as a follow-up task.
+- **PRD task links** point at each task's current bucket. spec-ops (from the `srmccray/spec-ops` fork, see [Upstream spec-ops fixes](upstream-spec-ops-fixes.md)) rewrites them whenever a task moves, so `platform-ci invariants` (links) stays green after `worktree finish` without manual edits.
+- **Hooks are installed** with `uv run platform-ci hooks install` (once per clone; `--check` reports drift). The hooks call the pinned platform-ci from the project venv:
+  - `pre-commit` runs `invariants --all`, `supply-chain` and `specops-guard --check-graph`.
+  - `commit-msg` runs `specops-guard --verify-commit-msg`. It accepts a `SpecOps-Task` that is Refined in the working tree *or at `HEAD`*, so the `worktree finish` squash commit, which moves its own task to `complete/`, passes.
+  - `pre-push` runs `[tool.platform_ci.hooks] pre_push` from `pyproject.toml`: `uv lock --check`, `npm test`, `uv run pytest`. This replaces the Python-only `ruff`/`mypy` default, because `src/` is TypeScript.
+- **Commit subjects name the task** (`fix(task-0017): …`). `worktree finish` keeps the first branch subject that names the task, along with its Conventional type, body and trailers. Otherwise it writes `feat(task-XXXX): <title>` and lists the branch commits as bullets in the body.
 
 ## Local equivalent
 

@@ -1,9 +1,9 @@
 # Upstream spec-ops Fixes (TASK-0016, TASK-0017)
 
-platform-cdk runs `spec-ops` as a uv tool. Upstream `tyevans/spec-ops` is read-only, so four defects that blocked or degraded `spec-ops worktree finish` here are fixed in the fork **[`srmccray/spec-ops`](https://github.com/srmccray/spec-ops)**. Its `main` is upstream `main` (`843006d`) plus these fixes. Install the tool from the fork, pinned by SHA (see the TASK-0016 completion notes for the merge SHA):
+platform-cdk runs `spec-ops` as a uv tool. Upstream `tyevans/spec-ops` is read-only, so four defects that blocked or degraded `spec-ops worktree finish` here are fixed in the fork **[`srmccray/spec-ops`](https://github.com/srmccray/spec-ops)**. Its `main` is upstream `main` (`843006d`) plus these fixes. Install the tool from the fork, pinned by SHA ([#1](https://github.com/srmccray/spec-ops/pull/1) fixes, [#2](https://github.com/srmccray/spec-ops/pull/2) tests):
 
 ```bash
-uv tool install --reinstall "git+https://github.com/srmccray/spec-ops.git@<40-char-sha>"
+uv tool install --reinstall "git+https://github.com/srmccray/spec-ops.git@666aa1b5975a95ba790b61360351b08d69b26771"
 ```
 
 To pick up upstream changes later, merge `tyevans/spec-ops` `main` into the fork. Offering these fixes upstream is a separate, owner-approved step; the description below is ready to paste.

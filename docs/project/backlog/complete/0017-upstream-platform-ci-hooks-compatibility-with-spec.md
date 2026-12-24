@@ -2,8 +2,7 @@
 id: '0017'
 title: Upstream platform-ci hooks compatibility with spec-ops worktree finish and
   TypeScript repos
-status: Refined
-allows_dependencies: true
+status: Complete
 dependencies:
 - TASK-0012
 governing_adrs:
@@ -13,6 +12,7 @@ governing_prds:
 governing_stories:
 - US-0005
 target_bc: core
+allows_dependencies: true
 ---
 
 # TASK-0017: Upstream platform-ci hooks compatibility with spec-ops worktree finish and TypeScript repos

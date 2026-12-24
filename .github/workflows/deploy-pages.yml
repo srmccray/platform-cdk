@@ -20,6 +20,6 @@ concurrency:
 jobs:
   # Builds HTML from docs/ with `platform-ci build-docs` (raw Markdown is not served as a site).
   deploy-pages:
-    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@75d26c081d4d014865a7177484435d0d2f71a8d7
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@cbe8dd460130e173b90ab653d7832ffef7eae526
     with:
       site-title: "platform-cdk"
