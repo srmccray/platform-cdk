@@ -1,7 +1,7 @@
 ---
 id: '0004'
 title: Optional custom domain ACM certificate and Route53 alias record helpers
-status: Refined
+status: Complete
 dependencies:
 - TASK-0001
 governing_adrs:
