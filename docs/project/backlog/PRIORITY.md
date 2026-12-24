@@ -19,3 +19,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0015 (Complete)**: [`0015-execute-identity-service-zero-replacement-cutover-`](complete/0015-execute-identity-service-zero-replacement-cutover-.md)
 - **TASK-0016 (Complete)**: [`0016-upstream-spec-ops-secret-scanner-false-positive-on`](complete/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
 - **TASK-0017 (Complete)**: [`0017-upstream-platform-ci-hooks-compatibility-with-spec`](complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
+- **TASK-0018 (Refined)**: [`0018-agent-first-polyrepo-documentation-with-drift-gates`](refined/0018-agent-first-polyrepo-documentation-with-drift-gates.md)

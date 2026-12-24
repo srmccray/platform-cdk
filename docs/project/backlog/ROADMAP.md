@@ -14,3 +14,6 @@
 - `TASK-0012`: dogfood SHA-pinned `platform-ci` actions, supply-chain, dependency-audit, and `specops-guard` in `ci.yml`.
 - `TASK-0013`: Diataxis consumer guide, construct reference, zero-replacement migration runbook, `v0.1.0` release SHA.
 - `TASK-0014` → `TASK-0015`: cut over `movie-ranking-v2` (canary, plus additive `ApiMonitoring`), then `identity-service`, each in standalone infra-only PRs with zero `cdk diff` replacements.
+
+## Milestone 4: Agent-First Polyrepo Consumer Documentation (`PRD-0006`)
+- `TASK-0018`: polyrepo README, new-service bootstrap, upgrade, and change-a-construct runbooks, naming-and-outputs reference, architecture explanation, and `npm test` drift gates for exports, links, and compiled examples.

@@ -8,3 +8,4 @@
 | `US-0004` | Emit parameterized Lambda and HTTP API alarms with SNS email notifications | Accepted | Ops | FEAT-MONI-04 | `PRD-0004` |
 | `US-0005` | Gate dist freshness cdk-nag compliance and logical-ID parity before any live migration | Accepted | Robin | FEAT-PARI-05 | `PRD-0005` |
 | `US-0006` | Migrate movie-ranking-v2 and then identity-service onto SHA-pinned platform-cdk with zero replacements | Accepted | Ops | FEAT-MIGR-06 | `PRD-0005` |
+| `US-0007` | Onboard, upgrade, and extend platform-cdk from agent-first docs that cannot drift from the exports | Accepted | Dev | FEAT-DOCS-07 | `PRD-0006` |
