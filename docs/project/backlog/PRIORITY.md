@@ -18,3 +18,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0014 (Proposed)**: [`0014-execute-movie-ranking-v2-zero-replacement-cutover-`](proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
 - **TASK-0015 (Proposed)**: [`0015-execute-identity-service-zero-replacement-cutover-`](proposed/0015-execute-identity-service-zero-replacement-cutover-.md)
 - **TASK-0016 (Proposed)**: [`0016-upstream-spec-ops-secret-scanner-false-positive-on`](proposed/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
+- **TASK-0017 (Proposed)**: [`0017-upstream-platform-ci-hooks-compatibility-with-spec`](proposed/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
