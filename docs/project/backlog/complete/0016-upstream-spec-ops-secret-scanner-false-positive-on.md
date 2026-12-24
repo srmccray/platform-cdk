@@ -52,3 +52,14 @@ Scenario: Lockfile integrity hashes and allowlisted fixtures do not block worktr
 1. The fix is merged to `srmccray/spec-ops` `main` with its tests, and the spec-ops tool is installed from that SHA (`uv tool install --reinstall git+https://github.com/srmccray/spec-ops.git@<sha>`).
 2. The platform-cdk `specops.toml` allowlist has landed on `main`, and the upstream PR text is prepared in `docs/explanation/`.
 3. `uv run spec-ops health`, `uv run pytest`, and `uv lock --check` pass in platform-cdk.
+
+## Completion Evidence
+- **spec-ops fork:** [srmccray/spec-ops#1](https://github.com/srmccray/spec-ops/pull/1) (fixes) and [#2](https://github.com/srmccray/spec-ops/pull/2) (tests for `branch_commit_messages`), merged. The tool is installed from `git+https://github.com/srmccray/spec-ops.git@666aa1b5975a95ba790b61360351b08d69b26771`.
+- **spec-ops suite:** 2733 passed, 3 failed. The same 3 fail on unmodified upstream `843006d` on this machine (two network-isolation sandbox scenarios and one signed-commit attestation scenario). `lint-imports`: 1 kept, 0 broken.
+- **Mutation (new spec-ops code):** 232/272 killed (85%). The 2 survivors in `branch_commit_messages` rewrite `"git"` to `"GIT"`, which is equivalent on case-insensitive macOS.
+- **Outcome probe** against the installed build (`scan_worktree`, staged):
+  - An npm `integrity: sha512-…` lockfile entry was not flagged.
+  - `tests/fixtures/consumers/*.template.json` was not flagged.
+  - The same template outside the allowlist was flagged.
+  - A fake `aws_secret_access_key` was flagged.
+- **Integration:** `73d0c22` via plain `spec-ops worktree finish`. The squash kept the branch subject, body, and `SpecOps-Task`/`Co-Authored-By` trailers, so `finish.sh` was not needed.
