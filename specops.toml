@@ -10,6 +10,7 @@ buffer_target = 10
 buffer_warning_threshold = 6
 
 components = [
+  { id = "core", name = "Shared Kernel: Stage Normalization, SSM Prefix & Logical-ID Override Helpers", path = "src/core" },
   { id = "oidc", name = "GitHub OIDC Bootstrap Stack & Least-Privilege Deploy/Preflight Roles", path = "src/oidc" },
   { id = "domain", name = "Optional Custom Domain ACM & Route53 CloudFront Alias Helpers", path = "src/domain" },
   { id = "edge_routing", name = "Scope-Attaching HTTP API v2, CloudFront OAC, SPA Rewrite & Route Throttling", path = "src/edge-routing" },

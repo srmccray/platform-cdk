@@ -16,3 +16,4 @@
 | ADR-0013 | Scope-Attaching Factories and Logical-ID Overrides | Accepted | 2026-12-21 |
 | ADR-0014 | Committed `dist/` Artifacts for `ignore-scripts=true` Git-SHA Consumers | Accepted | 2026-12-21 |
 | ADR-0015 | Standalone OIDC Bootstrap Stack and `platform-ci` Output Contract | Accepted | 2026-12-21 |
+| ADR-0016 | TypeScript Test Toolchain, BDD Bridge, and Mutation-Testing Policy | Accepted | 2026-12-23 |

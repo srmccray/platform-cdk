@@ -15,6 +15,9 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
 var __importStar = (this && this.__importStar) || (function () {
     var ownKeys = function(o) {
         ownKeys = Object.getOwnPropertyNames || function (o) {
@@ -35,6 +38,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.serverlessApi = exports.oidc = exports.monitoring = exports.edgeRouting = exports.domain = exports.PLATFORM_CDK_VERSION = void 0;
 exports.PLATFORM_CDK_VERSION = "0.1.0";
+__exportStar(require("./core"), exports);
 exports.domain = __importStar(require("./domain"));
 exports.edgeRouting = __importStar(require("./edge-routing"));
 exports.monitoring = __importStar(require("./monitoring"));

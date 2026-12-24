@@ -1,0 +1,6 @@
+{
+  "event": "task_unblocked",
+  "task_id": "TASK-0012",
+  "target_bc": "core",
+  "priority_rank": 12
+}

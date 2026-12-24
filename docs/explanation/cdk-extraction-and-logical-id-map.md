@@ -23,6 +23,21 @@ This reference documents the exact CloudFormation logical IDs, `CfnOutput` keys,
 
 ---
 
+## 1a. Source Layout (Bounded Contexts)
+
+| Path | Exports | Consumers replace |
+|---|---|---|
+| `src/core/` | `resolveStage`, `cleanSsmPrefix`, `resolveLogicalIds` | Inline stage/`nameSuffix` and SSM prefix normalization |
+| `src/oidc/` | `GitHubOidcRoleStack`, `createGitHubDeployRole`, `createGitHubPreflightRole` | `infra/lib/deploy-role.ts` |
+| `src/domain/` | `resolveCustomDomain`, `attachAliasRecords` | `infra/lib/domain.ts` |
+| `src/edge-routing/` | `createEdgeRouting`, `SPA_REWRITE_CODE` | `infra/lib/edge-routing.ts` |
+| `src/serverless-api/` | Site bucket, ECR, container Lambda, standard outputs | Inline stack resources |
+| `src/monitoring/` | `ApiMonitoring` | `infra/lib/monitoring.ts` |
+
+Tests live in `tests/<context>.test.ts` (`node:test`), with Gherkin scenarios bound through `tests_bdd/` (ADR-0016).
+
+---
+
 ## 2. Consuming `@srmccray/platform-cdk` Under `ignore-scripts=true`
 
 Consumer `infra/package.json` pins `@srmccray/platform-cdk` by immutable 40-char commit SHA:
