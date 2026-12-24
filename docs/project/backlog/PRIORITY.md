@@ -3,3 +3,17 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0001 (Refined)**: [`0001-initial-architecture-spike-and-setup`](refined/0001-initial-architecture-spike-and-setup.md)
+- **TASK-0002 (Refined)**: [`0002-github-oidc-deploy-and-preflight-role-factories-wi`](refined/0002-github-oidc-deploy-and-preflight-role-factories-wi.md)
+- **TASK-0003 (Refined)**: [`0003-standalone-githuboidcrolestack-bootstrap-with-depl`](refined/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)
+- **TASK-0004 (Refined)**: [`0004-optional-custom-domain-acm-certificate-and-route53`](refined/0004-optional-custom-domain-acm-certificate-and-route53.md)
+- **TASK-0005 (Refined)**: [`0005-scope-attaching-createedgerouting-with-oac-spa-rew`](refined/0005-scope-attaching-createedgerouting-with-oac-spa-rew.md)
+- **TASK-0006 (Refined)**: [`0006-edge-routing-per-route-http-api-throttles-and-cust`](refined/0006-edge-routing-per-route-http-api-throttles-and-cust.md)
+- **TASK-0007 (Refined)**: [`0007-secure-s3-site-bucket-ecr-repository-factories-and`](refined/0007-secure-s3-site-bucket-ecr-repository-factories-and.md)
+- **TASK-0008 (Refined)**: [`0008-arm64-container-lambda-factory-with-image-asset-or`](refined/0008-arm64-container-lambda-factory-with-image-asset-or.md)
+- **TASK-0009 (Refined)**: [`0009-standard-platform-ci-cfnoutput-emitter-with-legacy`](refined/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)
+- **TASK-0010 (Refined)**: [`0010-parameterized-apimonitoring-construct-with-sns-top`](refined/0010-parameterized-apimonitoring-construct-with-sns-top.md)
+- **TASK-0011 (Proposed)**: [`0011-cdk-nag-compliance-suite-consumer-equivalent-logic`](proposed/0011-cdk-nag-compliance-suite-consumer-equivalent-logic.md)
+- **TASK-0012 (Proposed)**: [`0012-dogfood-sha-pinned-platform-ci-actions-and-supply-`](proposed/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
+- **TASK-0013 (Proposed)**: [`0013-diataxis-consumer-guide-construct-api-reference-mi`](proposed/0013-diataxis-consumer-guide-construct-api-reference-mi.md)
+- **TASK-0014 (Proposed)**: [`0014-execute-movie-ranking-v2-zero-replacement-cutover-`](proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
+- **TASK-0015 (Proposed)**: [`0015-execute-identity-service-zero-replacement-cutover-`](proposed/0015-execute-identity-service-zero-replacement-cutover-.md)

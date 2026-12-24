@@ -35,8 +35,14 @@ component: serverless_api
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0005`: Gate dist freshness cdk-nag compliance and logical-ID parity before any live migration](../../user_stories/accepted/us-0005-gate-dist-freshness-cdk-nag-compliance-and-logical.md)
+- [`US-0006`: Migrate movie-ranking-v2 and then identity-service onto SHA-pinned platform-cdk with zero replacements](../../user_stories/accepted/us-0006-migrate-movie-ranking-v2-and-then-identity-service.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0011`: cdk-nag compliance suite consumer-equivalent logical-ID parity fixtures and dist drift gate](../../backlog/proposed/0011-cdk-nag-compliance-suite-consumer-equivalent-logic.md)
+- [`TASK-0012`: Dogfood SHA-pinned platform-ci actions and supply-chain gates in platform-cdk CI](../../backlog/proposed/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
+- [`TASK-0013`: Diataxis consumer guide construct API reference migration runbook and first release SHA](../../backlog/proposed/0013-diataxis-consumer-guide-construct-api-reference-mi.md)
+- [`TASK-0014`: Execute movie-ranking-v2 zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
+- [`TASK-0015`: Execute identity-service zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/proposed/0015-execute-identity-service-zero-replacement-cutover-.md)

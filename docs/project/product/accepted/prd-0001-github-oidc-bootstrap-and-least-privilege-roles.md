@@ -35,8 +35,9 @@ component: oidc
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0001`: Bootstrap GitHub OIDC deploy and preflight roles from a shared stack or inline factories](../../user_stories/accepted/us-0001-bootstrap-github-oidc-deploy-and-preflight-roles-f.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0002`: GitHub OIDC deploy and preflight role factories with IdentityServiceStack parity](../../backlog/refined/0002-github-oidc-deploy-and-preflight-role-factories-wi.md)
+- [`TASK-0003`: Standalone GitHubOidcRoleStack bootstrap with DeployRoleArn and PreflightRoleArn outputs](../../backlog/refined/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)

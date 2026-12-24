@@ -38,8 +38,10 @@ component: edge_routing
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0002`: Compose optional custom domain and CloudFront HTTP API edge routing with preserved logical IDs](../../user_stories/accepted/us-0002-compose-optional-custom-domain-and-cloudfront-http.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0004`: Optional custom domain ACM certificate and Route53 alias record helpers](../../backlog/refined/0004-optional-custom-domain-acm-certificate-and-route53.md)
+- [`TASK-0005`: Scope-attaching createEdgeRouting with OAC SPA rewrite uncached API paths and ids overrides](../../backlog/refined/0005-scope-attaching-createedgerouting-with-oac-spa-rew.md)
+- [`TASK-0006`: Edge routing per-route HTTP API throttles and custom cached behaviors](../../backlog/refined/0006-edge-routing-per-route-http-api-throttles-and-cust.md)
