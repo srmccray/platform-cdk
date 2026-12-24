@@ -2,7 +2,7 @@
 id: '0011'
 title: cdk-nag compliance suite consumer-equivalent logical-ID parity fixtures and
   dist drift gate
-status: Refined
+status: Complete
 dependencies:
 - TASK-0003
 - TASK-0006

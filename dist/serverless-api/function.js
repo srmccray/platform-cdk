@@ -42,6 +42,20 @@ const lambda = __importStar(require("aws-cdk-lib/aws-lambda"));
 const logs = __importStar(require("aws-cdk-lib/aws-logs"));
 const core_1 = require("../core");
 const storage_1 = require("./storage");
+/** CDK's stack-singleton provider for `logRetention` (fixed construct ID). */
+const LOG_RETENTION_PROVIDER_ID = "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a";
+const LAMBDA_ROLE_SUPPRESSIONS = [
+    {
+        id: "AwsSolutions-IAM4",
+        reason: "AWSLambdaBasicExecutionRole only grants writing this function's own CloudWatch Logs.",
+        appliesTo: ["Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"],
+    },
+    {
+        id: "AwsSolutions-IAM5",
+        reason: "X-Ray, ecr:GetAuthorizationToken and log retention cannot be resource-scoped; SSM and SES grants are prefix-scoped to this service.",
+        appliesTo: ["Resource::*", { regex: "/^Resource::arn:aws:(ssm|ses):.*\\*$/" }],
+    },
+];
 exports.DEFAULT_SSM_ACTIONS = ["ssm:GetParameter", "ssm:GetParametersByPath"];
 function dockerCode(code) {
     if (code.kind === "ecr") {
@@ -101,6 +115,10 @@ function createContainerFunction(scope, props) {
             throw new Error("lambdaServicePullPattern requires a repository");
         (0, storage_1.allowLambdaServicePull)(repository, props.lambdaServicePullPattern);
     }
+    (0, core_1.suppressNagRules)(fn.role ?? fn, LAMBDA_ROLE_SUPPRESSIONS);
+    const logRetentionProvider = stack.node.tryFindChild(LOG_RETENTION_PROVIDER_ID);
+    if (logRetentionProvider)
+        (0, core_1.suppressNagRules)(logRetentionProvider, LAMBDA_ROLE_SUPPRESSIONS);
     const liveAlias = new lambda.Alias(scope, props.ids?.alias ?? "LiveAlias", {
         aliasName: "live",
         version: fn.currentVersion,

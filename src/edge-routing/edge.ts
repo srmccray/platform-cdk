@@ -5,7 +5,7 @@ import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import type * as lambda from "aws-cdk-lib/aws-lambda";
 import type * as s3 from "aws-cdk-lib/aws-s3";
-import { type LogicalIdOverrides, resolveLogicalIds, resolveStage } from "../core";
+import { type LogicalIdOverrides, resolveLogicalIds, resolveStage, suppressNagRules } from "../core";
 import { type CustomDomainInput, attachAliasRecords, resolveCustomDomain } from "../domain";
 import { type CachedBehaviorSpecs, buildCachedBehaviors } from "./cached-behaviors";
 import { SPA_REWRITE_CODE } from "./spa";
@@ -154,6 +154,19 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     additionalBehaviors,
   });
   attachAliasRecords(scope, distribution, props.domainName, domain.hostedZone);
+  suppressNagRules(distribution, [
+    { id: "AwsSolutions-CFR1", reason: "Services are global by design; no geo restriction is required." },
+    { id: "AwsSolutions-CFR2", reason: "WAF exceeds the idle cost target; the HTTP API applies stage and per-route throttles." },
+    { id: "AwsSolutions-CFR3", reason: "CloudFront access logs exceed the idle cost target; Lambda logs and X-Ray cover API requests." },
+    ...(domain.certificate
+      ? []
+      : [{ id: "AwsSolutions-CFR4", reason: "No custom domain: the default CloudFront certificate is the only option and enforces TLS 1.2 for viewers." }]),
+  ]);
+  // Covers routes created here; routes a consumer adds later need their own APIG4 justification.
+  suppressNagRules(httpApi, [
+    { id: "AwsSolutions-APIG1", reason: "HTTP API access logs exceed the idle cost target; the Lambda logs and traces every request." },
+    { id: "AwsSolutions-APIG4", reason: "Authorization is enforced by the application (sessions, OAuth tokens); health and public routes are unauthenticated by design." },
+  ]);
 
   return { httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames: domain.domainNames };
 }

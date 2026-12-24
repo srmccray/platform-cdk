@@ -6,7 +6,7 @@ import * as fc from "fast-check";
 import {
   GitHubOidcRoleStack,
   type GitHubOidcRoleStackProps,
-  createGitHubPreflightRole,
+  buildPreflightPolicyStatements,
   suppressNagRules,
 } from "../src";
 import { assertTemplateMatches } from "./support/parity";
@@ -65,7 +65,8 @@ describe("GitHubOidcRoleStack", () => {
 
   it("control: the same roles without suppressions do raise AwsSolutions-IAM5", () => {
     const stack = new cdk.Stack(new cdk.App(), "Unsuppressed", { env: TEST_ENV });
-    createGitHubPreflightRole(stack, { ...MOVIE_PROPS, stackNamePattern: "MovieRankingV2Stack*" });
+    const role = new cdk.aws_iam.Role(stack, "Raw", { assumedBy: new cdk.aws_iam.AccountRootPrincipal() });
+    for (const st of buildPreflightPolicyStatements({ account: stack.account, region: stack.region, stackNamePattern: "MovieRankingV2Stack*" }, "movie-ranking-v2")) role.addToPolicy(st);
     assert.ok(nagErrorsOf(stack).some((f) => f.message.includes("AwsSolutions-IAM5")));
   });
 

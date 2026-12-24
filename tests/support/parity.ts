@@ -7,6 +7,9 @@ import * as assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Template } from "aws-cdk-lib/assertions";
+import { canonicalizeTemplate, normalize } from "./normalize";
+
+export { canonicalizeTemplate, normalize } from "./normalize";
 
 export type ConsumerStack =
   | "IdentityServiceStack"
@@ -19,15 +22,9 @@ export interface TemplateJson {
 }
 
 const FIXTURE_DIR = join(__dirname, "..", "fixtures", "consumers");
-const HASH = /[0-9a-f]{64}/g;
 
 export function loadConsumerFixture(stack: ConsumerStack): TemplateJson {
   return JSON.parse(readFileSync(join(FIXTURE_DIR, `${stack}.template.json`), "utf8"));
-}
-
-/** Deep-normalize asset hashes so content-addressed values compare equal. */
-export function normalize<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value).replace(HASH, "<asset-hash>"));
 }
 
 function withoutMetadata(resource: Record<string, unknown> | undefined) {
@@ -71,12 +68,16 @@ export function fixtureIdsOfType(fixture: ConsumerStack, ...types: string[]): st
     .sort();
 }
 
-/** Assert every resource and output of `fixture` is reproduced exactly (nothing missing, nothing extra). */
+/**
+ * Assert every resource and output of `fixture` is reproduced exactly (nothing
+ * missing, nothing extra) after `canonicalizeTemplate` on both sides.
+ */
 export function assertTemplateMatches(template: Template, fixture: ConsumerStack): void {
-  const actual = template.toJSON() as TemplateJson;
-  const expected = loadConsumerFixture(fixture);
-  const actualIds = Object.keys(actual.Resources).filter((id) => actual.Resources[id].Type !== "AWS::CDK::Metadata");
-  assert.deepEqual(actualIds.sort(), Object.keys(expected.Resources).sort(), `${fixture} resource set differs`);
-  assertResourcesMatch(template, fixture, actualIds);
-  assert.deepEqual(normalize(actual.Outputs ?? {}), normalize(expected.Outputs), `${fixture} outputs differ`);
+  const actual = canonicalizeTemplate(template.toJSON() as TemplateJson);
+  const expected = canonicalizeTemplate(loadConsumerFixture(fixture));
+  assert.deepEqual(Object.keys(actual.Resources).sort(), Object.keys(expected.Resources).sort(), `${fixture} resource set differs`);
+  for (const id of Object.keys(expected.Resources)) {
+    assert.deepEqual(actual.Resources[id], expected.Resources[id], `${id} differs from ${fixture}`);
+  }
+  assert.deepEqual(actual.Outputs, expected.Outputs, `${fixture} outputs differ`);
 }

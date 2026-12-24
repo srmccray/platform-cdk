@@ -35,7 +35,6 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GitHubOidcRoleStack = void 0;
 const cdk = __importStar(require("aws-cdk-lib"));
-const core_1 = require("../core");
 const roles_1 = require("./roles");
 /**
  * Standalone GitHub Actions OIDC bootstrap stack (ADR-0015): deploy once,
@@ -66,9 +65,6 @@ class GitHubOidcRoleStack extends cdk.Stack {
             },
         });
         this.preflightRole = (0, roles_1.createGitHubPreflightRole)(this, common);
-        const wildcardReason = "Patterns are scoped to this service's name prefix because the roles are bootstrapped before the application stack exists; ecr:GetAuthorizationToken cannot be resource-scoped.";
-        (0, core_1.suppressNagRules)(this.deployRole, [{ id: "AwsSolutions-IAM5", reason: wildcardReason }]);
-        (0, core_1.suppressNagRules)(this.preflightRole, [{ id: "AwsSolutions-IAM5", reason: wildcardReason }]);
         new cdk.CfnOutput(this, "DeployRoleArn", { value: this.deployRole.roleArn });
         new cdk.CfnOutput(this, "PreflightRoleArn", { value: this.preflightRole.roleArn });
     }

@@ -79,6 +79,9 @@ function createSiteBucket(scope, props = {}) {
             id: "AwsSolutions-S1",
             reason: "Static SPA assets are public via CloudFront and rebuilt by CI; server access logs exceed the idle cost target.",
         },
+        ...(props.enforceSSL === false
+            ? [{ id: "AwsSolutions-S10", reason: "enforceSSL is disabled only to keep a live stack's cutover zero-diff; enable it in a follow-up change." }]
+            : []),
     ]);
     return bucket;
 }

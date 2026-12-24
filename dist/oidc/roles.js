@@ -79,6 +79,12 @@ function createGitHubDeployRole(scope, props) {
     for (const statement of (0, policy_1.buildDeployPolicyStatements)(policy, props.ssmParameterPrefix, props.targets)) {
         role.addToPolicy(statement);
     }
+    (0, core_1.suppressNagRules)(role, [
+        {
+            id: "AwsSolutions-IAM5",
+            reason: "CDK deploys need wildcard-scoped assets, stacks and ecr:GetAuthorizationToken; every pattern is prefixed with this service name or the CDK qualifier.",
+        },
+    ]);
     return role;
 }
 /** Read-only preflight role for `platform-ci aws-preflight` IAM simulation. */
@@ -94,5 +100,11 @@ function createGitHubPreflightRole(scope, props) {
     for (const statement of (0, policy_1.buildPreflightPolicyStatements)(policy, serviceName)) {
         role.addToPolicy(statement);
     }
+    (0, core_1.suppressNagRules)(role, [
+        {
+            id: "AwsSolutions-IAM5",
+            reason: "IAM policy simulation and read-only describe actions cannot be resource-scoped; the preflight role never mutates resources.",
+        },
+    ]);
     return role;
 }

@@ -11,7 +11,7 @@ SCENARIO = re.compile(r"^\s*Scenario: (.+)$", re.MULTILINE)
 
 
 def test_feature_scenarios_trace_to_specs() -> None:
-    features = sorted((REPO_ROOT / "tests_bdd/features").glob("*.feature"))
+    features = sorted((REPO_ROOT / "tests_bdd").rglob("*.feature"))
     assert features, "no feature files found"
     for feature in features:
         for name in SCENARIO.findall(feature.read_text()):

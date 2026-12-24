@@ -1,7 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import * as iam from "aws-cdk-lib/aws-iam";
 import type { Construct } from "constructs";
-import { resolveStage } from "../core";
+import { resolveStage, suppressNagRules } from "../core";
 import {
   buildDeployPolicyStatements,
   buildPreflightPolicyStatements,
@@ -71,6 +71,13 @@ export function createGitHubDeployRole(scope: Construct, props: GitHubDeployRole
   for (const statement of buildDeployPolicyStatements(policy, props.ssmParameterPrefix, props.targets)) {
     role.addToPolicy(statement);
   }
+  suppressNagRules(role, [
+    {
+      id: "AwsSolutions-IAM5",
+      reason:
+        "CDK deploys need wildcard-scoped assets, stacks and ecr:GetAuthorizationToken; every pattern is prefixed with this service name or the CDK qualifier.",
+    },
+  ]);
   return role;
 }
 
@@ -90,5 +97,11 @@ export function createGitHubPreflightRole(
   for (const statement of buildPreflightPolicyStatements(policy, serviceName)) {
     role.addToPolicy(statement);
   }
+  suppressNagRules(role, [
+    {
+      id: "AwsSolutions-IAM5",
+      reason: "IAM policy simulation and read-only describe actions cannot be resource-scoped; the preflight role never mutates resources.",
+    },
+  ]);
   return role;
 }

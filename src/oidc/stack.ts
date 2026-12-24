@@ -1,7 +1,6 @@
 import * as cdk from "aws-cdk-lib";
 import type * as iam from "aws-cdk-lib/aws-iam";
 import type { Construct } from "constructs";
-import { suppressNagRules } from "../core";
 import { createGitHubDeployRole, createGitHubPreflightRole } from "./roles";
 
 export interface GitHubOidcRoleStackProps extends cdk.StackProps {
@@ -56,11 +55,6 @@ export class GitHubOidcRoleStack extends cdk.Stack {
       },
     });
     this.preflightRole = createGitHubPreflightRole(this, common);
-
-    const wildcardReason =
-      "Patterns are scoped to this service's name prefix because the roles are bootstrapped before the application stack exists; ecr:GetAuthorizationToken cannot be resource-scoped.";
-    suppressNagRules(this.deployRole, [{ id: "AwsSolutions-IAM5", reason: wildcardReason }]);
-    suppressNagRules(this.preflightRole, [{ id: "AwsSolutions-IAM5", reason: wildcardReason }]);
 
     new cdk.CfnOutput(this, "DeployRoleArn", { value: this.deployRole.roleArn });
     new cdk.CfnOutput(this, "PreflightRoleArn", { value: this.preflightRole.roleArn });

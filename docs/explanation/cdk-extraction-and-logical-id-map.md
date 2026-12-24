@@ -80,3 +80,25 @@ Because `platform-cdk` commits compiled `dist/index.js` and `dist/index.d.ts` (e
 | Docker asset excludes | `DEFAULT_DOCKER_ASSET_EXCLUDES` | `dockerAssetExcludes("portal", "portal/**")` | Extras are prepended so identity-service's list (and asset fingerprint inputs) stay byte-identical. |
 | Hosted zone lookup | Off (`lookupHostedZone` opt-in) | Off | Neither consumer uses `fromLookup`; enabling it would add alias records. |
 | CloudFront origin IDs | Embed the stack name | Keep stack IDs unchanged | Renaming a stack id changes origin IDs inside the distribution config. |
+
+### 5a. Lambda version logical IDs
+
+`ApiFunctionCurrentVersion<8 hex><32 hex>` embeds a hash of the function's properties, including an image-asset digest. identity-service builds its image from a local Docker context, so its version ID changes on every code change, *with or without* platform-cdk. `tests/support/normalize.ts` therefore canonicalizes only the trailing 32-hex content hash (and every reference to it). Versions are immutable and created per deploy (`AWS::Lambda::Version`), so this is never a replacement of live infrastructure; movie-ranking-v2 (ECR `latest`) reproduces its version ID exactly.
+
+---
+
+## 6. cdk-nag Suppression Inventory
+
+Every factory attaches its own reasoned `cdk_nag.rules_to_suppress` metadata (metadata changes never replace resources). `tests/nag-suite.test.ts` applies `AwsSolutionsChecks` to both consumer-equivalent stacks, a defaults-only "Project #3" stack, and `GitHubOidcRoleStack`, and requires 0 unsuppressed errors.
+
+| Rule | Where | Why it is intentional |
+|---|---|---|
+| `S1` | `createSiteBucket` | Server access logs exceed the idle cost target; assets are rebuilt by CI. |
+| `S10` | `createSiteBucket({ enforceSSL: false })` only | Zero-diff cutover for identity-service; enable SSL in a follow-up. |
+| `CFR1`, `CFR2`, `CFR3` | `createEdgeRouting` distribution | Global service, no WAF/access logs at the cost target; API throttles apply. |
+| `CFR4` | `createEdgeRouting` without a custom domain only | The default CloudFront certificate is the only option. |
+| `APIG1`, `APIG4` | `createEdgeRouting` HTTP API (routes created by it) | Lambda logs/traces requests; authorization is enforced by the application. Routes a consumer adds later need their own `APIG4` reason. |
+| `IAM4` | `createContainerFunction` role, CDK `LogRetention` provider | `AWSLambdaBasicExecutionRole` only (scoped `appliesTo`). |
+| `IAM5` | `createContainerFunction` role | `Resource::*` (X-Ray, `ecr:GetAuthorizationToken`) and prefix-scoped SSM/SES ARNs only (scoped `appliesTo`). |
+| `IAM5` | `createGitHubDeployRole` / `createGitHubPreflightRole` | CDK asset/stack patterns prefixed by service name or qualifier; preflight is read-only simulation. |
+| `SNS2`, `SNS3` | `ApiMonitoring` topic (`SNS3` only with `enforceSSL: false`) | Alarm payloads carry no data; a CMK exceeds the cost target. |

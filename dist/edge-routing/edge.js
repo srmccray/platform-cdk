@@ -128,5 +128,18 @@ function createEdgeRouting(scope, props) {
         additionalBehaviors,
     });
     (0, domain_1.attachAliasRecords)(scope, distribution, props.domainName, domain.hostedZone);
+    (0, core_1.suppressNagRules)(distribution, [
+        { id: "AwsSolutions-CFR1", reason: "Services are global by design; no geo restriction is required." },
+        { id: "AwsSolutions-CFR2", reason: "WAF exceeds the idle cost target; the HTTP API applies stage and per-route throttles." },
+        { id: "AwsSolutions-CFR3", reason: "CloudFront access logs exceed the idle cost target; Lambda logs and X-Ray cover API requests." },
+        ...(domain.certificate
+            ? []
+            : [{ id: "AwsSolutions-CFR4", reason: "No custom domain: the default CloudFront certificate is the only option and enforces TLS 1.2 for viewers." }]),
+    ]);
+    // Covers routes created here; routes a consumer adds later need their own APIG4 justification.
+    (0, core_1.suppressNagRules)(httpApi, [
+        { id: "AwsSolutions-APIG1", reason: "HTTP API access logs exceed the idle cost target; the Lambda logs and traces every request." },
+        { id: "AwsSolutions-APIG4", reason: "Authorization is enforced by the application (sessions, OAuth tokens); health and public routes are unauthenticated by design." },
+    ]);
     return { httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames: domain.domainNames };
 }
