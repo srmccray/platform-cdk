@@ -6,6 +6,8 @@ import type * as lambda from "aws-cdk-lib/aws-lambda";
 import type * as s3 from "aws-cdk-lib/aws-s3";
 import { type LogicalIdOverrides } from "../core";
 import { type CustomDomainInput } from "../domain";
+import { type CachedBehaviorSpecs } from "./cached-behaviors";
+import { type RouteThrottle, type RouteThrottles } from "./throttles";
 export declare const DEFAULT_EDGE_IDS: {
     readonly httpApiId: "HttpApi";
     readonly integrationId: "ApiLambdaIntegration";
@@ -45,10 +47,14 @@ export interface EdgeRoutingProps extends CustomDomainInput {
     readonly apiOriginDomain?: ApiOriginDomainStrategy;
     readonly ids?: EdgeRoutingIds;
     /**
-     * Cache behaviors placed **before** uncached API behaviors (CloudFront
-     * evaluates behaviors in order). Built from the API origin.
+     * Cached API behaviors (each with its own cache policy), placed **before**
+     * uncached API behaviors because CloudFront evaluates behaviors in order.
      */
-    readonly cachedBehaviors?: (apiOrigin: cloudfront.IOrigin) => Record<string, cloudfront.BehaviorOptions>;
+    readonly cachedBehaviors?: CachedBehaviorSpecs;
+    /** Per-route `$default` stage throttles; adds an explicit route per key. */
+    readonly routeThrottles?: RouteThrottles;
+    /** `$default` stage default route throttle (identity: 100 rps / 200 burst). */
+    readonly defaultRouteThrottle?: RouteThrottle;
     /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
     readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }

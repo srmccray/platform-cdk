@@ -17,3 +17,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 // Scope-attaching HTTP API v2 & CloudFront edge routing (PRD-0002).
 __exportStar(require("./edge"), exports);
 __exportStar(require("./spa"), exports);
+__exportStar(require("./cached-behaviors"), exports);
+__exportStar(require("./throttles"), exports);

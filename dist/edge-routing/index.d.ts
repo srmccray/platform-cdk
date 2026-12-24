@@ -1,2 +1,4 @@
 export * from "./edge";
 export * from "./spa";
+export * from "./cached-behaviors";
+export * from "./throttles";

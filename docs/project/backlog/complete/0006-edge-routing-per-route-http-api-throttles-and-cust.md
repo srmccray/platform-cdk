@@ -1,7 +1,7 @@
 ---
 id: '0006'
 title: Edge routing per-route HTTP API throttles and custom cached behaviors
-status: Refined
+status: Complete
 dependencies:
 - TASK-0005
 governing_adrs:

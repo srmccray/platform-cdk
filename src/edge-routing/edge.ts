@@ -7,7 +7,9 @@ import type * as lambda from "aws-cdk-lib/aws-lambda";
 import type * as s3 from "aws-cdk-lib/aws-s3";
 import { type LogicalIdOverrides, resolveLogicalIds, resolveStage } from "../core";
 import { type CustomDomainInput, attachAliasRecords, resolveCustomDomain } from "../domain";
+import { type CachedBehaviorSpecs, buildCachedBehaviors } from "./cached-behaviors";
 import { SPA_REWRITE_CODE } from "./spa";
+import { type RouteThrottle, type RouteThrottles, applyRouteThrottles } from "./throttles";
 
 export const DEFAULT_EDGE_IDS = {
   httpApiId: "HttpApi",
@@ -57,10 +59,14 @@ export interface EdgeRoutingProps extends CustomDomainInput {
   readonly apiOriginDomain?: ApiOriginDomainStrategy;
   readonly ids?: EdgeRoutingIds;
   /**
-   * Cache behaviors placed **before** uncached API behaviors (CloudFront
-   * evaluates behaviors in order). Built from the API origin.
+   * Cached API behaviors (each with its own cache policy), placed **before**
+   * uncached API behaviors because CloudFront evaluates behaviors in order.
    */
-  readonly cachedBehaviors?: (apiOrigin: cloudfront.IOrigin) => Record<string, cloudfront.BehaviorOptions>;
+  readonly cachedBehaviors?: CachedBehaviorSpecs;
+  /** Per-route `$default` stage throttles; adds an explicit route per key. */
+  readonly routeThrottles?: RouteThrottles;
+  /** `$default` stage default route throttle (identity: 100 rps / 200 burst). */
+  readonly defaultRouteThrottle?: RouteThrottle;
   /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
   readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }
@@ -102,6 +108,7 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
       httpApi.addRoutes({ path: route.path, methods: [...route.methods], integration });
     }
   }
+  applyRouteThrottles(httpApi, integration, props.routeThrottles, props.defaultRouteThrottle);
   props.configureHttpApi?.(httpApi, integration);
 
   const siteOrigin = props.ids?.explicitOacId
@@ -124,7 +131,7 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
   };
   const additionalBehaviors: Record<string, cloudfront.BehaviorOptions> = {
-    ...(props.cachedBehaviors?.(apiOrigin) ?? {}),
+    ...buildCachedBehaviors(scope, apiOrigin, props.cachedBehaviors),
   };
   for (const pattern of props.uncachedPathPatterns ?? DEFAULT_UNCACHED_PATH_PATTERNS) {
     if (pattern in additionalBehaviors) throw new Error(`Duplicate cache behavior path pattern: ${pattern}`);

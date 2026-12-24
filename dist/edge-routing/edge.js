@@ -42,7 +42,9 @@ const cloudfront = __importStar(require("aws-cdk-lib/aws-cloudfront"));
 const origins = __importStar(require("aws-cdk-lib/aws-cloudfront-origins"));
 const core_1 = require("../core");
 const domain_1 = require("../domain");
+const cached_behaviors_1 = require("./cached-behaviors");
 const spa_1 = require("./spa");
+const throttles_1 = require("./throttles");
 exports.DEFAULT_EDGE_IDS = {
     httpApiId: "HttpApi",
     integrationId: "ApiLambdaIntegration",
@@ -82,6 +84,7 @@ function createEdgeRouting(scope, props) {
             httpApi.addRoutes({ path: route.path, methods: [...route.methods], integration });
         }
     }
+    (0, throttles_1.applyRouteThrottles)(httpApi, integration, props.routeThrottles, props.defaultRouteThrottle);
     props.configureHttpApi?.(httpApi, integration);
     const siteOrigin = props.ids?.explicitOacId
         ? origins.S3BucketOrigin.withOriginAccessControl(props.siteBucket, {
@@ -102,7 +105,7 @@ function createEdgeRouting(scope, props) {
         originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
     };
     const additionalBehaviors = {
-        ...(props.cachedBehaviors?.(apiOrigin) ?? {}),
+        ...(0, cached_behaviors_1.buildCachedBehaviors)(scope, apiOrigin, props.cachedBehaviors),
     };
     for (const pattern of props.uncachedPathPatterns ?? exports.DEFAULT_UNCACHED_PATH_PATTERNS) {
         if (pattern in additionalBehaviors)

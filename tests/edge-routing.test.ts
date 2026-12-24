@@ -1,6 +1,6 @@
 import * as assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type * as cdk from "aws-cdk-lib";
+import * as cdk from "aws-cdk-lib";
 import * as fc from "fast-check";
 import { DEFAULT_EDGE_IDS, type EdgeRoutingProps, SPA_REWRITE_CODE, createEdgeRouting } from "../src";
 import { assertResourcesMatch, fixtureIdsOfType, loadConsumerFixture } from "./support/parity";
@@ -136,7 +136,13 @@ describe("createEdgeRouting", () => {
       { numRuns: 10 },
     );
     assert.throws(
-      () => synth(movieEdge({ cachedBehaviors: (origin) => ({ "/api/*": { origin } }) })),
+      () => synth(
+          movieEdge({
+            cachedBehaviors: {
+              "/api/*": { cachePolicyId: "Dup", minTtl: cdk.Duration.seconds(0), defaultTtl: cdk.Duration.seconds(1), maxTtl: cdk.Duration.seconds(2) },
+            },
+          }),
+        ),
       /Duplicate cache behavior/,
     );
   });
