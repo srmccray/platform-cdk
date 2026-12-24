@@ -46,3 +46,12 @@ Scenario: identity-service cutover shows zero replacements in cdk diff
 ## Definition of Done
 1. Checkable outcomes verified and evidence (PR links, `cdk diff` output, CI run) recorded in this task on integration.
 2. `uv run spec-ops health` and `uv lock --check` pass in platform-cdk.
+
+## Completion Evidence
+- **identity-service PRs:** [#47](https://github.com/srmccray/identity-service/pull/47) refine (ADR-0024, PRD-0011, US-0034, TASK-0078), [#48](https://github.com/srmccray/identity-service/pull/48) swap, [#49](https://github.com/srmccray/identity-service/pull/49) close. All merged and deployed through `deploy.yml`.
+- **Outcome 1 (swap):**
+  - Synth was identical before and after, ignoring `Metadata`, for `prod` (46 resources, including the Docker image asset hash), `staging` (43), and with every optional input set.
+  - Live `cdk diff IdentityServiceStack` reported *no differences*: 0 `requires replacement`, 0 `[-]`. `aws-preflight --fail-on-replacement` passed locally and in CI (`pr-aws-preflight`).
+  - The deploy produced 30 `UPDATE_COMPLETE` events and no creates or deletes. The stack is `UPDATE_COMPLETE`. No additive change was needed: `PortalBucket` and the alarm topic keep `enforceSSL: false`, and enabling it is a follow-up under identity ADR-0024.
+- **Outcome 2:** after the swap deploy and again after the close-PR deploy, `platform-ci smoke-check --base-url https://auth.stephenmccray.com --check-db --check-oidc` passed: OIDC discovery, JWKS, `/healthz?check_db=true` and the portal, all HTTP 200.
+- **Outcome 3:** `infra/lib/` now holds only `identity-service-stack.ts`, which keeps the composition plus `AUTH_ROUTE_THROTTLES` and `SPA_REWRITE_CODE`. `infra/lib/{deploy-role,domain,edge-routing,monitoring}.ts` were deleted. The cutover notes are recorded in `docs/how-to/migrate-existing-service.md`.
