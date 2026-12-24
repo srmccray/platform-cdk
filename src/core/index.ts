@@ -6,6 +6,8 @@
  * resource names (and therefore live CloudFormation resources) never change.
  */
 
+export * from "./nag";
+
 export const DEFAULT_STAGE = "prod";
 
 export interface ResolvedStage {

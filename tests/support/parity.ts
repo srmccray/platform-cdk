@@ -70,3 +70,13 @@ export function fixtureIdsOfType(fixture: ConsumerStack, ...types: string[]): st
     .filter((id) => types.includes(String(Resources[id].Type)))
     .sort();
 }
+
+/** Assert every resource and output of `fixture` is reproduced exactly (nothing missing, nothing extra). */
+export function assertTemplateMatches(template: Template, fixture: ConsumerStack): void {
+  const actual = template.toJSON() as TemplateJson;
+  const expected = loadConsumerFixture(fixture);
+  const actualIds = Object.keys(actual.Resources).filter((id) => actual.Resources[id].Type !== "AWS::CDK::Metadata");
+  assert.deepEqual(actualIds.sort(), Object.keys(expected.Resources).sort(), `${fixture} resource set differs`);
+  assertResourcesMatch(template, fixture, actualIds);
+  assert.deepEqual(normalize(actual.Outputs ?? {}), normalize(expected.Outputs), `${fixture} outputs differ`);
+}

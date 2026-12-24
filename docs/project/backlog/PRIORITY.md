@@ -4,7 +4,7 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0001 (Complete)**: [`0001-initial-architecture-spike-and-setup`](complete/0001-initial-architecture-spike-and-setup.md)
 - **TASK-0002 (Complete)**: [`0002-github-oidc-deploy-and-preflight-role-factories-wi`](complete/0002-github-oidc-deploy-and-preflight-role-factories-wi.md)
-- **TASK-0003 (Refined)**: [`0003-standalone-githuboidcrolestack-bootstrap-with-depl`](refined/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)
+- **TASK-0003 (Complete)**: [`0003-standalone-githuboidcrolestack-bootstrap-with-depl`](complete/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)
 - **TASK-0004 (Refined)**: [`0004-optional-custom-domain-acm-certificate-and-route53`](refined/0004-optional-custom-domain-acm-certificate-and-route53.md)
 - **TASK-0005 (Refined)**: [`0005-scope-attaching-createedgerouting-with-oac-spa-rew`](refined/0005-scope-attaching-createedgerouting-with-oac-spa-rew.md)
 - **TASK-0006 (Refined)**: [`0006-edge-routing-per-route-http-api-throttles-and-cust`](refined/0006-edge-routing-per-route-http-api-throttles-and-cust.md)

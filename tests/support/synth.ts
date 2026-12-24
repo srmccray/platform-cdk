@@ -54,3 +54,12 @@ export function synthWithNag<T>(
 export function logicalIdsOfType(template: Template, type: string): string[] {
   return Object.keys(template.findResources(type)).sort();
 }
+
+/** Apply AwsSolutionsChecks to an existing stack and return unsuppressed errors. */
+export function nagErrorsOf(stack: cdk.Stack): NagFinding[] {
+  cdk.Aspects.of(stack).add(new AwsSolutionsChecks({ verbose: true }));
+  Template.fromStack(stack);
+  return Annotations.fromStack(stack)
+    .findError("*", Match.stringLikeRegexp("AwsSolutions-.*"))
+    .map((m) => ({ path: m.id, message: String(m.entry.data) }));
+}

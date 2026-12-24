@@ -5,6 +5,7 @@
  * `movie-ranking-v2`; their output must stay byte-identical to the originals so
  * resource names (and therefore live CloudFormation resources) never change.
  */
+export * from "./nag";
 export declare const DEFAULT_STAGE = "prod";
 export interface ResolvedStage {
     /** Normalized stage name (trimmed, lowercased, defaults to `prod`). */

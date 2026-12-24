@@ -2,7 +2,7 @@
 id: '0003'
 title: Standalone GitHubOidcRoleStack bootstrap with DeployRoleArn and PreflightRoleArn
   outputs
-status: Refined
+status: Complete
 dependencies:
 - TASK-0002
 governing_adrs:

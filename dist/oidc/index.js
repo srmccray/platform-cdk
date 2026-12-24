@@ -18,3 +18,4 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./policy"), exports);
 __exportStar(require("./roles"), exports);
 __exportStar(require("./trust"), exports);
+__exportStar(require("./stack"), exports);
