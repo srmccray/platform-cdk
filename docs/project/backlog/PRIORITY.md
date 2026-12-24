@@ -16,6 +16,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0012 (Complete)**: [`0012-dogfood-sha-pinned-platform-ci-actions-and-supply-`](complete/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
 - **TASK-0013 (Complete)**: [`0013-diataxis-consumer-guide-construct-api-reference-mi`](complete/0013-diataxis-consumer-guide-construct-api-reference-mi.md)
 - **TASK-0014 (Complete)**: [`0014-execute-movie-ranking-v2-zero-replacement-cutover-`](complete/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
-- **TASK-0015 (Refined)**: [`0015-execute-identity-service-zero-replacement-cutover-`](refined/0015-execute-identity-service-zero-replacement-cutover-.md)
+- **TASK-0015 (Complete)**: [`0015-execute-identity-service-zero-replacement-cutover-`](complete/0015-execute-identity-service-zero-replacement-cutover-.md)
 - **TASK-0016 (Complete)**: [`0016-upstream-spec-ops-secret-scanner-false-positive-on`](complete/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
 - **TASK-0017 (Complete)**: [`0017-upstream-platform-ci-hooks-compatibility-with-spec`](complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)

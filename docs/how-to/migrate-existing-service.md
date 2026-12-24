@@ -60,6 +60,18 @@ Pinned v0.1.0 (`3884a30`) in movie-ranking-v2 PRs [#166](https://github.com/srmc
   - `npm ci` fetches the GitHub tarball over HTTPS, even though the lockfile records `git+ssh` as `resolved`. No CI credentials are needed.
   - `cdk diff` may show IAM drift on a manually deployed `*OidcRoleStack`, here from movie TASK-0088 never being deployed. Diff unmodified `main` too, to tell pre-existing drift from cutover changes.
 
+## Cutover record: identity-service (2026-12-24)
+
+Pinned v0.1.0 (`3884a30`) in identity-service PRs [#47](https://github.com/srmccray/identity-service/pull/47) (refine), [#48](https://github.com/srmccray/identity-service/pull/48) (swap) and [#49](https://github.com/srmccray/identity-service/pull/49) (close). These are identity TASK-0078 under its ADR-0024. identity already ran `ApiMonitoring`, so the swap was the whole cutover.
+
+- **Synth:** before/after was identical apart from `Metadata` for `prod` (46 resources, **including the Docker image asset hash**), `stage=staging` (43), and with `alertEmail`, `sesSourceEmail`, `certificateArn` and `reservedConcurrentExecutions` all set.
+- **Live diff and deploy:** `cdk diff IdentityServiceStack` reported *no differences*, and `aws-preflight --fail-on-replacement` passed locally and in CI. The deploy produced 30 metadata-only `UPDATE_COMPLETE` events, with no creates or deletes. `smoke-check --check-db --check-oidc` passed: OIDC discovery, JWKS, `/healthz` and the portal.
+- **Lessons:**
+  - **An explicit `functionName` is not stage-suffixed.** identity passes `` `identity-service-api-img${resolveStage(stage).nameSuffix}` `` itself. Without the suffix, a non-prod stage would collide with prod's function name. The prod-only parity fixture cannot catch this, so compare a non-prod synth too.
+  - **Synth output must live outside the repository when the image asset is the repo root.** Otherwise CDK stages the output into itself and fails with `ENAMETOOLONG`.
+  - **Tests that grep the deleted `infra/lib/*.ts` sources must move to template assertions,** or to the stack composition where the suite runs before `npm ci`.
+  - **identity's `deploy.yml` runs on every push to `main`,** so docs-only refine and close merges redeploy unchanged code.
+
 ## Rollback
 
 The cutover changes no resources, so rolling back means reverting the PR. If a deploy *did* replace something, the Lambda `live` alias and the RETAIN policies on the ECR repository and Lambda versions keep the previous image deployable; redeploy the baseline commit.
