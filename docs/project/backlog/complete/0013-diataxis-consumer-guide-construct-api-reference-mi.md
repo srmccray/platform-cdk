@@ -2,7 +2,7 @@
 id: '0013'
 title: Diataxis consumer guide construct API reference migration runbook and first
   release SHA
-status: Refined
+status: Complete
 dependencies:
 - TASK-0011
 governing_adrs:

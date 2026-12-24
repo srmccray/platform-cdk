@@ -18,3 +18,4 @@ HANDOVER.md
 .specops/*
 !.specops/grandfathered_debt.json
 .spec-ops/locks/
+tests/.generated

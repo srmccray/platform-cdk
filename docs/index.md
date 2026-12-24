@@ -9,6 +9,13 @@ This documentation follows the 4-quadrant **Diataxis framework**:
 - **Technical Reference**: Authoritative documentation of CLI interfaces and architecture.
 - **Explanation**: In-depth design philosophy, domain boundaries, and hard invariants.
 
+## Consumers: start here
+
+- [Construct API reference](reference/constructs.md) and [release SHAs](reference/releases.md)
+- [Migrate an existing service with zero replacements](how-to/migrate-existing-service.md)
+- [AI agent playbook: add platform-cdk to a new project](how-to/agent-new-project-onboarding.md)
+- [Logical-ID and parity map](explanation/cdk-extraction-and-logical-id-map.md) · [CI and supply-chain gates](explanation/ci-and-supply-chain.md)
+
 ---
 
 ## Interactive 2D Graph Visualizer

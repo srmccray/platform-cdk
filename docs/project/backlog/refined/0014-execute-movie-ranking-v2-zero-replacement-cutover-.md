@@ -1,7 +1,7 @@
 ---
 id: '0014'
 title: Execute movie-ranking-v2 zero-replacement cutover onto SHA-pinned platform-cdk
-status: Proposed
+status: Refined
 dependencies:
 - TASK-0011
 - TASK-0013

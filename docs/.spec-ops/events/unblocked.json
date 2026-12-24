@@ -1,6 +1,6 @@
 {
   "event": "task_unblocked",
-  "task_id": "TASK-0013",
-  "target_bc": "core",
-  "priority_rank": 13
+  "task_id": "TASK-0014",
+  "target_bc": "serverless_api",
+  "priority_rank": 14
 }
