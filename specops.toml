@@ -58,3 +58,6 @@ enforce_lockfile = true
 sandbox_enabled = true
 allowed_commands = ["pytest", "git", "uv", "npm", "npx"]
 reporting_contact = "security@example.com"
+# Committed golden CloudFormation fixtures: values are logical IDs, not credentials
+# (requires spec-ops with secret_scan_exclude support; see docs/explanation/upstream-spec-ops-fixes.md).
+secret_scan_exclude = ["tests/fixtures/consumers/*.template.json"]

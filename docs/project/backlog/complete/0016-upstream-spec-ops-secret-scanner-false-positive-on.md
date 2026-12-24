@@ -2,7 +2,7 @@
 id: '0016'
 title: Upstream spec-ops secret scanner false positive on npm lockfile SRI integrity
   hashes
-status: Refined
+status: Complete
 governing_adrs:
 - ADR-0012
 governing_prds:
