@@ -12,11 +12,35 @@ dev = [
     "hypothesis==6.177.1",
     "mypy==2.5.0",
     "pip-audit==2.10.1",
+    "platform-ci",
     "pytest==9.2.0",
     "pytest-bdd==9.0.1",
     "ruff==0.17.8",
 ]
 
+[tool.uv.sources]
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "75d26c081d4d014865a7177484435d0d2f71a8d7" }
+
 [tool.pytest.ini_options]
 testpaths = ["tests_bdd"]
 addopts = "-q --strict-markers"
+
+[tool.platform_ci.invariants]
+source_roots = ["src", "tests", "tests_bdd", "scripts"]
+max_lines = 499
+warn_lines = 400
+
+[tool.platform_ci.supply_chain]
+node_dirs = ["."]
+git_sha_packages = ["platform-ci"]
+
+[tool.platform_ci.specops_guard]
+# Tasks integrate through `spec-ops worktree finish` (local squash-merge), not
+# one pull request per task; provenance is the `SpecOps-Task:` trailer on each
+# squash commit in main, not a `prs:` list. See docs/explanation/ci-and-supply-chain.md.
+require_prs_on_complete = false
+
+[tool.platform_ci.branch_protection]
+repo = "srmccray/platform-cdk"
+branch = "main"
+required_checks = ["CDK TypeScript, Dist & SpecOps Gate"]

@@ -38,5 +38,5 @@ component: monitoring
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0010`: Parameterized ApiMonitoring construct with SNS topic and four CloudWatch alarms](../../backlog/refined/0010-parameterized-apimonitoring-construct-with-sns-top.md)
+- [`TASK-0010`: Parameterized ApiMonitoring construct with SNS topic and four CloudWatch alarms](../../backlog/complete/0010-parameterized-apimonitoring-construct-with-sns-top.md)
 - [`TASK-0014`: Execute movie-ranking-v2 zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)

@@ -1,0 +1,16 @@
+name: Weekly Supply-Chain Dependency Audit (platform-cdk)
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    uses: srmccray/platform-ci/.github/workflows/reusable-dependency-audit.yml@75d26c081d4d014865a7177484435d0d2f71a8d7
+    with:
+      cooldown-days: "7"
+      node-dirs: "."

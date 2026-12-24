@@ -39,5 +39,5 @@ component: oidc
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0002`: GitHub OIDC deploy and preflight role factories with IdentityServiceStack parity](../../backlog/refined/0002-github-oidc-deploy-and-preflight-role-factories-wi.md)
-- [`TASK-0003`: Standalone GitHubOidcRoleStack bootstrap with DeployRoleArn and PreflightRoleArn outputs](../../backlog/refined/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)
+- [`TASK-0002`: GitHub OIDC deploy and preflight role factories with IdentityServiceStack parity](../../backlog/complete/0002-github-oidc-deploy-and-preflight-role-factories-wi.md)
+- [`TASK-0003`: Standalone GitHubOidcRoleStack bootstrap with DeployRoleArn and PreflightRoleArn outputs](../../backlog/complete/0003-standalone-githuboidcrolestack-bootstrap-with-depl.md)

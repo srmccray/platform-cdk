@@ -6,15 +6,20 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
   preflight-and-tests:
+    # Job name is the required branch-protection status check; keep it stable.
     name: CDK TypeScript, Dist & SpecOps Gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -22,31 +27,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Set up Python, uv & Node (platform-ci)
+        uses: srmccray/platform-ci/actions/setup-toolchain@75d26c081d4d014865a7177484435d0d2f71a8d7
         with:
-          version: "0.9.26"
-          enable-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
+          setup-node: "true"
           node-version: "22"
+          node-cache-dependency-path: package-lock.json
 
-      - name: Install Python dependencies
-        run: uv sync --locked
-
-      - name: Verify Python lockfile integrity
+      - name: Verify dependency lockfile integrity
         run: uv lock --check
 
-      - name: Install Node dependencies and audit
+      - name: Verify SpecOps invariants, supply chain & PMaC graph (platform-ci)
         run: |
-          npm ci --ignore-scripts
+          uv run platform-ci invariants --all
+          uv run platform-ci supply-chain
+          uv run platform-ci specops-guard --check-graph
+
+      - name: Enforce active Refined SpecOps-Task on non-docs PRs
+        if: github.event_name == 'pull_request'
+        run: uv run platform-ci specops-guard --verify-pr --base-ref origin/main
+
+      - name: Install Node dependencies (no lifecycle scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Dependency audit (7-day release-age cooldown, read-only)
+        run: |
+          uv run platform-ci dependency-audit --cooldown-days 7
           npm audit --audit-level=high
 
       - name: Verify committed dist/ matches TypeScript build
@@ -55,5 +61,5 @@ jobs:
       - name: Run TypeScript & CDK assertion tests
         run: npm test
 
-      - name: Run Python SpecOps BDD smoke tests
+      - name: Run pytest-bdd scenarios
         run: uv run pytest

@@ -41,7 +41,7 @@ component: serverless_api
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)
-- [`TASK-0007`: Secure S3 site bucket ECR repository factories and default Docker asset excludes](../../backlog/refined/0007-secure-s3-site-bucket-ecr-repository-factories-and.md)
-- [`TASK-0008`: ARM64 container Lambda factory with image-asset or ECR code source live alias and grants](../../backlog/refined/0008-arm64-container-lambda-factory-with-image-asset-or.md)
-- [`TASK-0009`: Standard platform-ci CfnOutput emitter with legacy output aliases](../../backlog/refined/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)
+- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0007`: Secure S3 site bucket ECR repository factories and default Docker asset excludes](../../backlog/complete/0007-secure-s3-site-bucket-ecr-repository-factories-and.md)
+- [`TASK-0008`: ARM64 container Lambda factory with image-asset or ECR code source live alias and grants](../../backlog/complete/0008-arm64-container-lambda-factory-with-image-asset-or.md)
+- [`TASK-0009`: Standard platform-ci CfnOutput emitter with legacy output aliases](../../backlog/complete/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)

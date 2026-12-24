@@ -42,6 +42,6 @@ component: edge_routing
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0004`: Optional custom domain ACM certificate and Route53 alias record helpers](../../backlog/refined/0004-optional-custom-domain-acm-certificate-and-route53.md)
-- [`TASK-0005`: Scope-attaching createEdgeRouting with OAC SPA rewrite uncached API paths and ids overrides](../../backlog/refined/0005-scope-attaching-createedgerouting-with-oac-spa-rew.md)
-- [`TASK-0006`: Edge routing per-route HTTP API throttles and custom cached behaviors](../../backlog/refined/0006-edge-routing-per-route-http-api-throttles-and-cust.md)
+- [`TASK-0004`: Optional custom domain ACM certificate and Route53 alias record helpers](../../backlog/complete/0004-optional-custom-domain-acm-certificate-and-route53.md)
+- [`TASK-0005`: Scope-attaching createEdgeRouting with OAC SPA rewrite uncached API paths and ids overrides](../../backlog/complete/0005-scope-attaching-createedgerouting-with-oac-spa-rew.md)
+- [`TASK-0006`: Edge routing per-route HTTP API throttles and custom cached behaviors](../../backlog/complete/0006-edge-routing-per-route-http-api-throttles-and-cust.md)

@@ -13,7 +13,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0009 (Complete)**: [`0009-standard-platform-ci-cfnoutput-emitter-with-legacy`](complete/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)
 - **TASK-0010 (Complete)**: [`0010-parameterized-apimonitoring-construct-with-sns-top`](complete/0010-parameterized-apimonitoring-construct-with-sns-top.md)
 - **TASK-0011 (Complete)**: [`0011-cdk-nag-compliance-suite-consumer-equivalent-logic`](complete/0011-cdk-nag-compliance-suite-consumer-equivalent-logic.md)
-- **TASK-0012 (Refined)**: [`0012-dogfood-sha-pinned-platform-ci-actions-and-supply-`](refined/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
+- **TASK-0012 (Complete)**: [`0012-dogfood-sha-pinned-platform-ci-actions-and-supply-`](complete/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
 - **TASK-0013 (Refined)**: [`0013-diataxis-consumer-guide-construct-api-reference-mi`](refined/0013-diataxis-consumer-guide-construct-api-reference-mi.md)
 - **TASK-0014 (Proposed)**: [`0014-execute-movie-ranking-v2-zero-replacement-cutover-`](proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
 - **TASK-0015 (Proposed)**: [`0015-execute-identity-service-zero-replacement-cutover-`](proposed/0015-execute-identity-service-zero-replacement-cutover-.md)

@@ -2,7 +2,7 @@
 id: '0012'
 title: Dogfood SHA-pinned platform-ci actions and supply-chain gates in platform-cdk
   CI
-status: Refined
+status: Complete
 dependencies:
 - TASK-0001
 governing_adrs:
