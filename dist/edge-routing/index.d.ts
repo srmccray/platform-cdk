@@ -1,1 +1,2 @@
-export declare const EDGE_ROUTING_MODULE_READY = false;
+export * from "./edge";
+export * from "./spa";

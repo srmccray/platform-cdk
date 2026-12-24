@@ -3,7 +3,7 @@ export const PLATFORM_CDK_VERSION = "0.1.0";
 export * from "./core";
 
 export * from "./domain";
-export * as edgeRouting from "./edge-routing";
+export * from "./edge-routing";
 export * as monitoring from "./monitoring";
 export * from "./oidc";
 export * as serverlessApi from "./serverless-api";

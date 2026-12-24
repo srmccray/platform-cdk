@@ -2,7 +2,7 @@
 id: '0005'
 title: Scope-attaching createEdgeRouting with OAC SPA rewrite uncached API paths and
   ids overrides
-status: Refined
+status: Complete
 dependencies:
 - TASK-0004
 governing_adrs:
