@@ -2,7 +2,7 @@
 id: 0008
 title: ARM64 container Lambda factory with image-asset or ECR code source live alias
   and grants
-status: Refined
+status: Complete
 dependencies:
 - TASK-0007
 governing_adrs:

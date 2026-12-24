@@ -37,9 +37,13 @@ export interface ApiRepositoryProps {
     readonly maxImageCount?: number;
     /**
      * Lambda function-name pattern allowed to pull (`aws:sourceArn`). Default
-     * `<repositoryName>*`; identity-service uses `*`.
+     * `<repositoryName>*`; identity-service uses `*`. Pass `false` to let
+     * `createContainerFunction({ lambdaServicePullPattern })` add it after the
+     * function (movie-ranking-v2 statement order).
      */
-    readonly lambdaFunctionNamePattern?: string;
+    readonly lambdaFunctionNamePattern?: string | false;
 }
 /** Private ECR repository for the Lambda image: scan on push, retained, lifecycle-capped. */
 export declare function createApiRepository(scope: Construct, props: ApiRepositoryProps): ecr.Repository;
+/** Let the Lambda service pull images for functions matching `functionNamePattern` in this account/region. */
+export declare function allowLambdaServicePull(repository: ecr.IRepository, functionNamePattern: string): void;

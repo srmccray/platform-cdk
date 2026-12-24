@@ -37,6 +37,7 @@ exports.DEFAULT_DOCKER_ASSET_EXCLUDES = void 0;
 exports.dockerAssetExcludes = dockerAssetExcludes;
 exports.createSiteBucket = createSiteBucket;
 exports.createApiRepository = createApiRepository;
+exports.allowLambdaServicePull = allowLambdaServicePull;
 const cdk = __importStar(require("aws-cdk-lib"));
 const ecr = __importStar(require("aws-cdk-lib/aws-ecr"));
 const iam = __importStar(require("aws-cdk-lib/aws-iam"));
@@ -94,15 +95,19 @@ function createApiRepository(scope, props) {
         removalPolicy: cdk.RemovalPolicy.RETAIN,
         lifecycleRules: [{ maxImageCount, description: `Retain latest ${maxImageCount} Lambda container images` }],
     });
-    const stack = cdk.Stack.of(scope);
+    if (props.lambdaFunctionNamePattern !== false) {
+        allowLambdaServicePull(repository, props.lambdaFunctionNamePattern ?? `${repositoryName}*`);
+    }
+    return repository;
+}
+/** Let the Lambda service pull images for functions matching `functionNamePattern` in this account/region. */
+function allowLambdaServicePull(repository, functionNamePattern) {
+    const stack = cdk.Stack.of(repository);
     repository.addToResourcePolicy(new iam.PolicyStatement({
         principals: [new iam.ServicePrincipal("lambda.amazonaws.com")],
         actions: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
         conditions: {
-            StringLike: {
-                "aws:sourceArn": `arn:aws:lambda:${stack.region}:${stack.account}:function:${props.lambdaFunctionNamePattern ?? `${repositoryName}*`}`,
-            },
+            StringLike: { "aws:sourceArn": `arn:aws:lambda:${stack.region}:${stack.account}:function:${functionNamePattern}` },
         },
     }));
-    return repository;
 }

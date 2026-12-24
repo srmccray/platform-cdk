@@ -69,9 +69,11 @@ export interface ApiRepositoryProps {
   readonly maxImageCount?: number;
   /**
    * Lambda function-name pattern allowed to pull (`aws:sourceArn`). Default
-   * `<repositoryName>*`; identity-service uses `*`.
+   * `<repositoryName>*`; identity-service uses `*`. Pass `false` to let
+   * `createContainerFunction({ lambdaServicePullPattern })` add it after the
+   * function (movie-ranking-v2 statement order).
    */
-  readonly lambdaFunctionNamePattern?: string;
+  readonly lambdaFunctionNamePattern?: string | false;
 }
 
 /** Private ECR repository for the Lambda image: scan on push, retained, lifecycle-capped. */
@@ -86,17 +88,22 @@ export function createApiRepository(scope: Construct, props: ApiRepositoryProps)
     removalPolicy: cdk.RemovalPolicy.RETAIN,
     lifecycleRules: [{ maxImageCount, description: `Retain latest ${maxImageCount} Lambda container images` }],
   });
-  const stack = cdk.Stack.of(scope);
+  if (props.lambdaFunctionNamePattern !== false) {
+    allowLambdaServicePull(repository, props.lambdaFunctionNamePattern ?? `${repositoryName}*`);
+  }
+  return repository;
+}
+
+/** Let the Lambda service pull images for functions matching `functionNamePattern` in this account/region. */
+export function allowLambdaServicePull(repository: ecr.IRepository, functionNamePattern: string): void {
+  const stack = cdk.Stack.of(repository);
   repository.addToResourcePolicy(
     new iam.PolicyStatement({
       principals: [new iam.ServicePrincipal("lambda.amazonaws.com")],
       actions: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
       conditions: {
-        StringLike: {
-          "aws:sourceArn": `arn:aws:lambda:${stack.region}:${stack.account}:function:${props.lambdaFunctionNamePattern ?? `${repositoryName}*`}`,
-        },
+        StringLike: { "aws:sourceArn": `arn:aws:lambda:${stack.region}:${stack.account}:function:${functionNamePattern}` },
       },
     }),
   );
-  return repository;
 }
