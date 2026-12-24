@@ -1,0 +1,6 @@
+{
+  "event": "task_unblocked",
+  "task_id": "TASK-0011",
+  "target_bc": "serverless_api",
+  "priority_rank": 11
+}

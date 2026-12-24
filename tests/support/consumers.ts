@@ -6,6 +6,7 @@ import { join } from "node:path";
 import * as cdk from "aws-cdk-lib";
 import * as logs from "aws-cdk-lib/aws-logs";
 import {
+  ApiMonitoring,
   type RouteThrottles,
   createApiRepository,
   createContainerFunction,
@@ -124,6 +125,14 @@ export function buildIdentityServiceStack(app = new cdk.App(), extras: IdentityE
     targets: { kind: "resources", bucket: siteBucket, repository, fn, distributionId: edge.distribution.distributionId },
   });
   const preflightRole = createGitHubPreflightRole(stack, roleCommon);
+  new ApiMonitoring(stack, "Monitoring", {
+    serviceName: "identity-service",
+    stage: "prod",
+    apiFunction: fn,
+    httpApi: edge.httpApi,
+    alertEmail: "ops@example.com",
+    enforceSSL: false,
+  });
   extras.extend?.(stack, { fn, httpApi: edge.httpApi });
   emitStandardOutputs(stack, {
     siteBucket,

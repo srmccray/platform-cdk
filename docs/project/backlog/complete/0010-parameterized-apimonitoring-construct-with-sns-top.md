@@ -1,7 +1,7 @@
 ---
 id: '0010'
 title: Parameterized ApiMonitoring construct with SNS topic and four CloudWatch alarms
-status: Refined
+status: Complete
 dependencies:
 - TASK-0001
 governing_adrs:

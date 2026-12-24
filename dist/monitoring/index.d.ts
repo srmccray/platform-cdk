@@ -1,1 +1,1 @@
-export declare const MONITORING_MODULE_READY = false;
+export * from "./api-monitoring";
