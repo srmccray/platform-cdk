@@ -80,3 +80,13 @@ Scenario: Compiled docs examples type-check and synthesize cleanly
 1. Every docs file stays under 400 lines, and `uv run spec-ops health` reports 0 violations.
 2. `npm test`, `npm run check:dist`, `uv run pytest`, `uv lock --check` and `uv run platform-ci invariants --all` pass, and `uv run platform-ci build-docs` renders the site.
 3. No logical ID, construct behavior or release SHA changes.
+
+## Completion Evidence
+- **Commit:** `feat(task-0018)` on `main`. 16 files changed; no `src/` or `dist/` change (`npm run check:dist` clean).
+- **Drift gates:** `tests/docs.test.ts` holds the 3 US-0007 scenarios, bound by `tests_bdd/features/consumer_docs.feature`. `npm test` reports 78/78 passing, and `uv run pytest` 22 passed (up from 19).
+- **Construct reference:** every value and type exported from `src/index.ts` is now documented. Before this task, 5 values and 32 types were missing.
+- **Tutorial, verified as a consumer:** in a scratch project, `npm pkg set` of the v0.1.0 SHA and `npm install --ignore-scripts` over HTTPS worked, followed by `tsc` and an offline `cdk synth`. The output had 7 standard outputs, `hello-service-api`, and `hello-service-api-dev` for `-c stage=dev`.
+- **Agent template, verified in the same project:** default synth gives `MyServiceStack` plus `MyServiceStackOidcRoles` (`DeployRoleArn`, `PreflightRoleArn`). With domain context it adds 1 certificate, 2 alias records and an SNS email subscription, and `DomainUrl` is `https://app.example.com`. `-c stage=dev` gives `MyServiceStack-dev`.
+- **Not yet exercised:** the bootstrap steps 3–5 (role stack deploy, `firstDeploy` image seeding, CI handover) have not run for a new service. The page says so, and the first Project #3 should correct it.
+- **Pages:** `platform-ci build-docs` renders all pages. Compiled-example markers live in the fence info strings, because the renderer shows HTML comments as visible text. The dead `visualizer/` link was removed.
+- **Gates:** `spec-ops health` reports 0 violations; `uv lock --check`, `platform-ci invariants --all` and `supply-chain` pass.
