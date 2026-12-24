@@ -1,4 +1,4 @@
-Feature: ARM64 container Lambda, storage, and standard outputs (US-0003, TASK-0007, TASK-0008)
+Feature: ARM64 container Lambda, storage, and standard outputs (US-0003, TASK-0007, TASK-0008, TASK-0009)
 
   Scenario: Site bucket and ECR repository enforce secure defaults
     Given createSiteBucket and createApiRepository called with default options
@@ -12,3 +12,9 @@ Feature: ARM64 container Lambda, storage, and standard outputs (US-0003, TASK-00
     Then each AWS::Lambda::Function uses arm64, PackageType Image, active tracing, and no VpcConfig
     And an AWS::Lambda::Alias named "live" with logical ID LiveAlias points at the current version
     And the function role can read SSM parameters only under the configured prefix
+
+  Scenario: Standard CfnOutputs satisfy the platform-ci deploy contract
+    Given emitStandardOutputs called with default options
+    When Dev synthesizes the template
+    Then outputs SiteBucketName, DistributionId, LambdaFunctionName, EcrRepositoryUri, DomainUrl, CloudFrontUrl, and HttpApiEndpoint exist
+    And legacy aliases PortalBucketName, CustomDomainUrl, and HttpApiUrl appear only when requested

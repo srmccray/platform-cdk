@@ -17,3 +17,4 @@ Object.defineProperty(exports, "__esModule", { value: true });
 // ARM64 container Lambda, storage, and standard output primitives (PRD-0003).
 __exportStar(require("./storage"), exports);
 __exportStar(require("./function"), exports);
+__exportStar(require("./outputs"), exports);

@@ -1,7 +1,7 @@
 ---
 id: 0009
 title: Standard platform-ci CfnOutput emitter with legacy output aliases
-status: Refined
+status: Complete
 dependencies:
 - TASK-0005
 - TASK-0008

@@ -10,7 +10,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0006 (Complete)**: [`0006-edge-routing-per-route-http-api-throttles-and-cust`](complete/0006-edge-routing-per-route-http-api-throttles-and-cust.md)
 - **TASK-0007 (Complete)**: [`0007-secure-s3-site-bucket-ecr-repository-factories-and`](complete/0007-secure-s3-site-bucket-ecr-repository-factories-and.md)
 - **TASK-0008 (Complete)**: [`0008-arm64-container-lambda-factory-with-image-asset-or`](complete/0008-arm64-container-lambda-factory-with-image-asset-or.md)
-- **TASK-0009 (Refined)**: [`0009-standard-platform-ci-cfnoutput-emitter-with-legacy`](refined/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)
+- **TASK-0009 (Complete)**: [`0009-standard-platform-ci-cfnoutput-emitter-with-legacy`](complete/0009-standard-platform-ci-cfnoutput-emitter-with-legacy.md)
 - **TASK-0010 (Refined)**: [`0010-parameterized-apimonitoring-construct-with-sns-top`](refined/0010-parameterized-apimonitoring-construct-with-sns-top.md)
 - **TASK-0011 (Proposed)**: [`0011-cdk-nag-compliance-suite-consumer-equivalent-logic`](proposed/0011-cdk-nag-compliance-suite-consumer-equivalent-logic.md)
 - **TASK-0012 (Refined)**: [`0012-dogfood-sha-pinned-platform-ci-actions-and-supply-`](refined/0012-dogfood-sha-pinned-platform-ci-actions-and-supply-.md)
