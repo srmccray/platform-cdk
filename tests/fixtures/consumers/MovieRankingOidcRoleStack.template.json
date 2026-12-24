@@ -1,0 +1,223 @@
+{
+  "Resources": {
+    "GitHubActionsDeployRoleA6F4AD3D": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                },
+                "StringLike": {
+                  "token.actions.githubusercontent.com:sub": [
+                    "repo:srmccray/movie-ranking-v2:*",
+                    "repo:srmccray@*/movie-ranking-v2@*:*"
+                  ]
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "RoleName": "movie-ranking-v2-deploy"
+      }
+    },
+    "GitHubActionsDeployRoleDefaultPolicy3AC475A7": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:ListBucket",
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:s3:::movierankingv2stack-*",
+                "arn:aws:s3:::movierankingv2stack-*/*"
+              ]
+            },
+            {
+              "Action": "ecr:GetAuthorizationToken",
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:BatchGetImage",
+                "ecr:CompleteLayerUpload",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:GetRepositoryPolicy",
+                "ecr:InitiateLayerUpload",
+                "ecr:PutImage",
+                "ecr:SetRepositoryPolicy",
+                "ecr:UploadLayerPart"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:ecr:us-east-1:123456789012:repository/movie-ranking-v2-api*"
+            },
+            {
+              "Action": "cloudfront:CreateInvalidation",
+              "Effect": "Allow",
+              "Resource": "arn:aws:cloudfront::123456789012:distribution/*"
+            },
+            {
+              "Action": [
+                "lambda:UpdateFunctionCode",
+                "lambda:GetFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:PublishVersion",
+                "lambda:GetAlias",
+                "lambda:UpdateAlias",
+                "lambda:CreateAlias"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:lambda:us-east-1:123456789012:function:movie-ranking-v2-api*",
+                "arn:aws:lambda:us-east-1:123456789012:function:movie-ranking-v2-api*:*"
+              ]
+            },
+            {
+              "Action": [
+                "ssm:GetParameter",
+                "ssm:GetParametersByPath"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:ssm:us-east-1:123456789012:parameter/movie-ranking-v2/prod/*"
+            },
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Resource": "arn:aws:iam::123456789012:role/cdk-hnb659fds-*-role-123456789012-us-east-1"
+            },
+            {
+              "Action": "cloudformation:DescribeStacks",
+              "Effect": "Allow",
+              "Resource": "arn:aws:cloudformation:us-east-1:123456789012:stack/MovieRankingV2Stack*/*"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "GitHubActionsDeployRoleDefaultPolicy3AC475A7",
+        "Roles": [
+          {
+            "Ref": "GitHubActionsDeployRoleA6F4AD3D"
+          }
+        ]
+      }
+    },
+    "GitHubActionsPreflightRole5E74EF33": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                },
+                "StringLike": {
+                  "token.actions.githubusercontent.com:sub": [
+                    "repo:srmccray/movie-ranking-v2:*",
+                    "repo:srmccray@*/movie-ranking-v2@*:*"
+                  ]
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "RoleName": "movie-ranking-v2-preflight"
+      }
+    },
+    "GitHubActionsPreflightRoleDefaultPolicyFC4F21D7": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "cloudformation:DescribeStacks",
+                "cloudformation:DescribeStackEvents",
+                "cloudformation:DescribeStackResources",
+                "cloudformation:GetTemplate"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:cloudformation:us-east-1:123456789012:stack/MovieRankingV2Stack*/*"
+            },
+            {
+              "Action": [
+                "iam:SimulatePrincipalPolicy",
+                "iam:GetRole",
+                "iam:GetRolePolicy",
+                "iam:ListRolePolicies",
+                "iam:ListAttachedRolePolicies"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:iam::123456789012:role/movie-ranking-v2-deploy*"
+            },
+            {
+              "Action": [
+                "iam:GetPolicy",
+                "iam:GetPolicyVersion"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:iam::123456789012:policy/movie-ranking-v2-*"
+            },
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Resource": "arn:aws:iam::123456789012:role/cdk-hnb659fds-lookup-role-123456789012-us-east-1"
+            },
+            {
+              "Action": "ssm:GetParameter",
+              "Effect": "Allow",
+              "Resource": "arn:aws:ssm:us-east-1:123456789012:parameter/cdk-bootstrap/hnb659fds/*"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "GitHubActionsPreflightRoleDefaultPolicyFC4F21D7",
+        "Roles": [
+          {
+            "Ref": "GitHubActionsPreflightRole5E74EF33"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "DeployRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "GitHubActionsDeployRoleA6F4AD3D",
+          "Arn"
+        ]
+      }
+    },
+    "PreflightRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "GitHubActionsPreflightRole5E74EF33",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 ---
 id: '0002'
 title: GitHub OIDC deploy and preflight role factories with IdentityServiceStack parity
-status: Refined
+status: Complete
 dependencies:
 - TASK-0001
 governing_adrs:

@@ -62,3 +62,9 @@ Because `platform-cdk` commits compiled `dist/index.js` and `dist/index.d.ts` (e
 2. Switch `infra/lib/*.ts` to `@srmccray/platform-cdk` with the stack's `ids` overrides.
 3. Run `npx cdk synth > /tmp/after.yaml` and diff `/tmp/before.yaml` vs `/tmp/after.yaml`.
 4. Run `npx cdk diff` and `uv run platform-ci aws-preflight --check-diff-file /tmp/cdk-diff.txt --fail-on-replacement` in a standalone infra-only PR before merging.
+
+---
+
+## 4. Golden Consumer Fixtures
+
+`tests/fixtures/consumers/*.template.json` are the live consumers' synthesized templates, produced by `node scripts/regen-consumer-fixtures.mjs [projectsDir]` with fixed lookup-free context (`PROVENANCE.json` records each consumer's commit SHA). The script replaces the AWS account resolved from local credentials with the placeholder `123456789012`, so real account IDs never enter the repository. Parity tests (`tests/support/parity.ts`) compare platform-cdk output to these fixtures resource-by-resource, normalizing only content-addressed asset hashes.

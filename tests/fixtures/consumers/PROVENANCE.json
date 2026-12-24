@@ -1,0 +1,30 @@
+{
+  "env": {
+    "CDK_DEFAULT_ACCOUNT": "123456789012",
+    "CDK_DEFAULT_REGION": "us-east-1"
+  },
+  "consumers": {
+    "identity-service": {
+      "sha": "057e2b62ed7de1f5ca3da622a8b8ea6bb0203a82",
+      "stacks": [
+        "IdentityServiceStack"
+      ],
+      "context": {
+        "hostedZoneId": "Z0TESTZONE",
+        "certificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/test",
+        "alertEmail": "ops@example.com"
+      }
+    },
+    "movie-ranking-v2": {
+      "sha": "6b068f655778393832865dc5cfa4e098d55e1fff",
+      "stacks": [
+        "MovieRankingV2Stack",
+        "MovieRankingOidcRoleStack"
+      ],
+      "context": {
+        "hostedZoneId": "Z0TESTZONE",
+        "certificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/test"
+      }
+    }
+  }
+}

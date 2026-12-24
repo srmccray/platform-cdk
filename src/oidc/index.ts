@@ -1,2 +1,4 @@
-// Placeholder barrel for GitHub OIDC bootstrap stack and deploy/preflight roles (PRD-0001).
-export const OIDC_MODULE_READY = false;
+// GitHub OIDC bootstrap and least-privilege deploy/preflight roles (PRD-0001).
+export * from "./policy";
+export * from "./roles";
+export * from "./trust";
