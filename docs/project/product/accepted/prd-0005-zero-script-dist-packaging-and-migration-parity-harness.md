@@ -46,3 +46,5 @@ component: serverless_api
 - [`TASK-0013`: Diataxis consumer guide construct API reference migration runbook and first release SHA](../../backlog/complete/0013-diataxis-consumer-guide-construct-api-reference-mi.md)
 - [`TASK-0014`: Execute movie-ranking-v2 zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/refined/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
 - [`TASK-0015`: Execute identity-service zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/proposed/0015-execute-identity-service-zero-replacement-cutover-.md)
+- [`TASK-0016`: Upstream spec-ops secret scanner false positive on npm lockfile SRI integrity hashes](../../backlog/complete/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
+- [`TASK-0017`: Upstream platform-ci hooks compatibility with spec-ops worktree finish and TypeScript repos](../../backlog/refined/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
