@@ -1,7 +1,7 @@
 ---
 id: '0007'
 title: Secure S3 site bucket ECR repository factories and default Docker asset excludes
-status: Refined
+status: Complete
 dependencies:
 - TASK-0001
 governing_adrs:

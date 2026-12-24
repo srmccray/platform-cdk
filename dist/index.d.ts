@@ -4,4 +4,4 @@ export * from "./domain";
 export * from "./edge-routing";
 export * as monitoring from "./monitoring";
 export * from "./oidc";
-export * as serverlessApi from "./serverless-api";
+export * from "./serverless-api";

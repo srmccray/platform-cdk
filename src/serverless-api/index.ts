@@ -1,2 +1,2 @@
-// Placeholder barrel for ARM64 container Lambda & serverless stack primitives (PRD-0003).
-export const SERVERLESS_API_MODULE_READY = false;
+// ARM64 container Lambda, storage, and standard output primitives (PRD-0003).
+export * from "./storage";

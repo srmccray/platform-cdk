@@ -36,11 +36,11 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.serverlessApi = exports.monitoring = exports.PLATFORM_CDK_VERSION = void 0;
+exports.monitoring = exports.PLATFORM_CDK_VERSION = void 0;
 exports.PLATFORM_CDK_VERSION = "0.1.0";
 __exportStar(require("./core"), exports);
 __exportStar(require("./domain"), exports);
 __exportStar(require("./edge-routing"), exports);
 exports.monitoring = __importStar(require("./monitoring"));
 __exportStar(require("./oidc"), exports);
-exports.serverlessApi = __importStar(require("./serverless-api"));
+__exportStar(require("./serverless-api"), exports);

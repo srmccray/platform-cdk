@@ -68,3 +68,15 @@ Because `platform-cdk` commits compiled `dist/index.js` and `dist/index.d.ts` (e
 ## 4. Golden Consumer Fixtures
 
 `tests/fixtures/consumers/*.template.json` are the live consumers' synthesized templates, produced by `node scripts/regen-consumer-fixtures.mjs [projectsDir]` with fixed lookup-free context (`PROVENANCE.json` records each consumer's commit SHA). The script replaces the AWS account resolved from local credentials with the placeholder `123456789012`, so real account IDs never enter the repository. Parity tests (`tests/support/parity.ts`) compare platform-cdk output to these fixtures resource-by-resource, normalizing only content-addressed asset hashes.
+
+---
+
+## 5. Recorded Parity Decisions
+
+| Decision | Default (Project #3) | identity-service cutover | Rationale |
+|---|---|---|---|
+| Site bucket `enforceSSL` | `true` | `enforceSSL: false` in the swap PR, then a separate PR enabling it | Keeps the swap PR a zero-diff refactor; enabling SSL only adds a `Deny` statement to `PortalBucketPolicy` (in-place update, no replacement). |
+| ECR Lambda pull `aws:sourceArn` | `function:<repositoryName>*` | `lambdaFunctionNamePattern: "*"` | Default is least-privilege and equals movie-ranking-v2's live value. |
+| Docker asset excludes | `DEFAULT_DOCKER_ASSET_EXCLUDES` | `dockerAssetExcludes("portal", "portal/**")` | Extras are prepended so identity-service's list (and asset fingerprint inputs) stay byte-identical. |
+| Hosted zone lookup | Off (`lookupHostedZone` opt-in) | Off | Neither consumer uses `fromLookup`; enabling it would add alias records. |
+| CloudFront origin IDs | Embed the stack name | Keep stack IDs unchanged | Renaming a stack id changes origin IDs inside the distribution config. |
