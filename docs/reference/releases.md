@@ -11,4 +11,4 @@ npm install --save-exact "git+https://github.com/srmccray/platform-cdk.git#3884a
 npm ci --ignore-scripts
 ```
 
-`tests_bdd/test_release_consumption.py` packs the recorded SHA (`git archive` + `npm pack --ignore-scripts`), installs it offline into a scratch project with `--ignore-scripts`, and synthesizes the README example from it.
+`tests_bdd/test_release_consumption.py` packs the recorded SHA (`git archive` + `npm pack --ignore-scripts`), installs it into a scratch project with `--ignore-scripts`, and synthesizes the README example from it (synthesis itself needs no network).

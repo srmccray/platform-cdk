@@ -1,9 +1,10 @@
 """Blackbox consumption of the recorded release SHA (TASK-0013, ADR-0014).
 
 Packs `git archive <sha>` with `npm pack --ignore-scripts`, installs the tarball
-offline into a scratch consumer with `--ignore-scripts`, compiles the README
+into a scratch consumer with `--ignore-scripts` (`--prefer-offline`: peer
+dependencies may still need the registry on a cold cache), compiles the README
 example against the installed package, and synthesizes it the way `cdk synth`
-does (running the app with `CDK_OUTDIR` set).
+does (running the app with `CDK_OUTDIR` set), which needs no network.
 """
 
 from __future__ import annotations
@@ -88,10 +89,10 @@ def install_and_synth(release: dict[str, object]) -> dict[str, object]:
         )
     )
     install = _run(
-        app, "npm", "install", "--ignore-scripts", "--offline", "--no-audit", "--no-fund"
+        app, "npm", "install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"
     )
     assert install.returncode == 0, install.stdout + install.stderr
-    ci = _run(app, "npm", "ci", "--ignore-scripts", "--offline", "--no-audit", "--no-fund")
+    ci = _run(app, "npm", "ci", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund")
     assert ci.returncode == 0, ci.stdout + ci.stderr
     (app / "app.ts").write_text(str(release["example"]))
     tsc = REPO_ROOT / "node_modules" / ".bin" / "tsc"
