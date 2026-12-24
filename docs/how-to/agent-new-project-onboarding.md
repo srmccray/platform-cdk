@@ -12,10 +12,12 @@ PLATFORM_CDK_SHA=$(gh api repos/srmccray/platform-cdk/commits/main --jq .sha)   
 
 ```bash
 cd infra
-npm install --save-exact "git+https://github.com/srmccray/platform-cdk.git#${PLATFORM_CDK_SHA}" \
-  aws-cdk-lib@2.279.0 constructs@10.8.1
+npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#${PLATFORM_CDK_SHA}"
+npm install --save-exact --ignore-scripts aws-cdk-lib@2.279.0 constructs@10.8.1
 npm ci --ignore-scripts
 ```
+
+Write the pin with `npm pkg set` (or edit `package.json` by hand). `npm install <git-url>` rewrites it to `github:` shorthand, which `platform-ci supply-chain` (`node-pins`) rejects: it accepts only `git+https://github.com/<owner>/<repo>#<40-hex>`.
 
 Add `infra` to `[tool.platform_ci.supply_chain] node_dirs` so `platform-ci supply-chain` checks the exact pins.
 

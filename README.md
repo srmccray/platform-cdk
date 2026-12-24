@@ -17,9 +17,11 @@ Docs: [construct reference](docs/reference/constructs.md) · [releases](docs/ref
 `dist/` is committed, so nothing runs at install time. Pin the 40-character release SHA from [releases](docs/reference/releases.md), never a branch or tag:
 
 ```bash
-npm install --save-exact "git+https://github.com/srmccray/platform-cdk.git#<40-char-sha>"
-npm ci --ignore-scripts
+npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#<40-char-sha>"
+npm install --ignore-scripts   # writes package-lock.json; CI then runs npm ci --ignore-scripts
 ```
+
+Write the pin with `npm pkg set` (or edit `package.json` by hand). `npm install <git-url>` rewrites it to `github:` shorthand, which `platform-ci supply-chain` (`node-pins`) rejects: it accepts only `git+https://github.com/<owner>/<repo>#<40-hex>`.
 
 `aws-cdk-lib` (2.279.0) and `constructs` (10.8.1) are peer dependencies; install them at exactly those versions.
 

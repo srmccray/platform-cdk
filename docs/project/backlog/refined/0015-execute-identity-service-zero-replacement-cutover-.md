@@ -1,7 +1,7 @@
 ---
 id: '0015'
 title: Execute identity-service zero-replacement cutover onto SHA-pinned platform-cdk
-status: Proposed
+status: Refined
 dependencies:
 - TASK-0014
 governing_adrs:
