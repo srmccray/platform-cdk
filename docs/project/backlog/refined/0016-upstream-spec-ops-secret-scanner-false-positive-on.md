@@ -19,7 +19,7 @@ target_bc: core
 - npm Subresource Integrity values (`"integrity": "sha512-<base64>"`) in `package-lock.json`. These are public content hashes, so any task adding an npm dependency fails the security stage.
 - CloudFormation logical IDs (`GitHubActionsDeployRoleDefaultPolicy3AC475A7`) in the committed golden fixtures `tests/fixtures/consumers/*.template.json`. JSON cannot carry the inline `spec-ops: ignore-secret` pragma.
 
-Fix it in spec-ops, which is installed as a uv tool from the local `~/Projects/spec-ops` clone of `tyevans/spec-ops` (read-only upstream). The fix lives on a local branch based on upstream `main`, following the existing `fix/exclude-generated-output` precedent. Opening an upstream PR is a separate, owner-approved step.
+Fix it in spec-ops. Upstream `tyevans/spec-ops` is read-only, so the fix ships from the fork **`srmccray/spec-ops`**: a PR into the fork's `main`, which is based on upstream `main` `843006d`. The spec-ops uv tool is installed from the fork pinned to the 40-char merge SHA. Offering the change upstream is a separate, owner-approved step.
 
 1. **SRI values are never secrets:** skip tokens matching `^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$`. Lockfiles are *not* excluded wholesale; a `resolved` URL can embed a registry token and must still be scanned.
 2. **Opt-in path allowlist:** `[security] secret_scan_exclude = ["glob", ...]` in `specops.toml`, applied to diff, staged and untracked scanning. The default is empty, so behavior is unchanged for every other repository.
@@ -49,6 +49,6 @@ Scenario: Lockfile integrity hashes and allowlisted fixtures do not block worktr
 - spec-ops `src/spec_ops/security/secrets/allowlist.py` (new) and the SRI guard in `src/spec_ops/security/secrets/scanner.py`.
 
 ## Definition of Done
-1. The spec-ops fix branch is committed and tested, and the spec-ops tool is installed from it (`uv tool install --reinstall`).
+1. The fix is merged to `srmccray/spec-ops` `main` with its tests, and the spec-ops tool is installed from that SHA (`uv tool install --reinstall git+https://github.com/srmccray/spec-ops.git@<sha>`).
 2. The platform-cdk `specops.toml` allowlist has landed on `main`, and the upstream PR text is prepared in `docs/explanation/`.
 3. `uv run spec-ops health`, `uv run pytest`, and `uv lock --check` pass in platform-cdk.

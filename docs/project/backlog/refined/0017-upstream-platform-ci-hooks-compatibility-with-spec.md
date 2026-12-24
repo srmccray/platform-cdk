@@ -52,6 +52,6 @@ Scenario: worktree finish integrates a task without manual repairs
 - platform-ci `src/platform_ci/specops_guard/graph_and_gate.py` (active-task resolution) and `src/platform_ci/scaffold/hooks.py` (configurable pre-push rendering).
 
 ## Definition of Done
-1. spec-ops fixes are committed on the local fix branch (with TASK-0016) and the tool is reinstalled from it.
+1. The spec-ops fixes are merged to the fork `srmccray/spec-ops` (with TASK-0016), and the tool is reinstalled from that SHA.
 2. The platform-ci change has landed on `srmccray/platform-ci` `main` through its own SpecOps task, and platform-cdk pins the new 40-char SHA in `pyproject.toml` and every workflow.
 3. The `finish.sh` workaround is retired, and `docs/explanation/ci-and-supply-chain.md` is updated.
