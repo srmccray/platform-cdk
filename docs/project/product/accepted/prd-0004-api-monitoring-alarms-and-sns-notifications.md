@@ -34,8 +34,9 @@ component: monitoring
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0004`: Emit parameterized Lambda and HTTP API alarms with SNS email notifications](../../user_stories/accepted/us-0004-emit-parameterized-lambda-and-http-api-alarms-with.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0010`: Parameterized ApiMonitoring construct with SNS topic and four CloudWatch alarms](../../backlog/refined/0010-parameterized-apimonitoring-construct-with-sns-top.md)
+- [`TASK-0014`: Execute movie-ranking-v2 zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/proposed/0014-execute-movie-ranking-v2-zero-replacement-cutover-.md)
