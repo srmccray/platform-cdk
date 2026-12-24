@@ -49,3 +49,13 @@ Scenario: movie-ranking-v2 cutover shows zero replacements in cdk diff
 ## Definition of Done
 1. Checkable outcomes verified and evidence (PR links, `cdk diff` output, CI run) recorded in this task on integration.
 2. `uv run spec-ops health` and `uv lock --check` pass in platform-cdk.
+
+## Completion Evidence
+- **movie-ranking-v2 PRs:** [#166](https://github.com/srmccray/movie-ranking-v2/pull/166) refine (ADR-0028, TASK-0111/0112), [#167](https://github.com/srmccray/movie-ranking-v2/pull/167) swap, [#168](https://github.com/srmccray/movie-ranking-v2/pull/168) monitoring, [#169](https://github.com/srmccray/movie-ranking-v2/pull/169) close. All merged and deployed through `deploy.yml`.
+- **Outcome 1 (swap):**
+  - Synth was identical before and after, ignoring `Metadata`, for `prod` and `staging`.
+  - Live `cdk diff`: `MovieRankingV2Stack` showed *no differences*. `MovieRankingOidcRoleStack` showed 2 in-place IAM policy updates, which also appear on unmodified movie `main` (pre-existing TASK-0088 drift; that stack is deployed manually and was not deployed here).
+  - 0 `requires replacement`, 0 `[-]`. `aws-preflight --fail-on-replacement` passed locally and in CI.
+  - The deploy produced only `UPDATE_COMPLETE` events.
+- **Outcome 2 (monitoring):** the diff added exactly 1 topic, 1 TLS-only topic policy, and 4 alarms, with nothing modified. No subscription was created, by owner choice.
+- **Outcome 3:** after each deploy, `platform-ci smoke-check --base-url https://movies.stephenmccray.com --check-db` passed. `infra/lib/{deploy-role,domain,edge-routing}.ts` were deleted. The cutover notes are recorded in `docs/how-to/migrate-existing-service.md`.
