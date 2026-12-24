@@ -14,6 +14,7 @@ governing_prds:
 governing_stories:
 - US-0005
 target_bc: core
+allows_dependencies: true
 ---
 
 # TASK-0012: Dogfood SHA-pinned platform-ci actions and supply-chain gates in platform-cdk CI
