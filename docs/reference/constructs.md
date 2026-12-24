@@ -2,6 +2,14 @@
 
 Every public export of `@srmccray/platform-cdk` (`src/index.ts`). Factories are **scope-attaching** (ADR-0013): they create resources directly on the scope you pass, so logical IDs are the construct IDs below plus CDK's hash, with no wrapper prefix. Every factory accepts an `ids` override bag, or an `id`, where a consumer's live IDs differ. Overrides exist only for zero-replacement migrations; new services should use the defaults.
 
+Import everything from the package root: `import { createEdgeRouting } from "@srmccray/platform-cdk"`. There are no deep imports. `aws-cdk-lib` 2.279.0 and `constructs` 10.8.1 are peer dependencies.
+
+## Package
+
+| Export | Purpose |
+|---|---|
+| `PLATFORM_CDK_VERSION` | The semantic version of the checked-out source, for example `"0.1.0"`. Consumers pin by commit SHA, not this string. Use it only in logs or assertions. |
+
 ## Core (`src/core`)
 
 | Export | Purpose |
@@ -31,6 +39,7 @@ Every public export of `@srmccray/platform-cdk` (`src/index.ts`). Factories are 
 | `resolveCustomDomain(scope, input)` | `HostedZone`, `DomainCertificate` | `CustomDomainInput`: `domainName?`, `hostedZoneName?`, `hostedZoneId?`, `certificateArn?`, `lookupHostedZone?` (opt-in `fromLookup`). Without `domainName` nothing is created. A certificate is only created in `us-east-1`; elsewhere pass `certificateArn`. |
 | `attachAliasRecords(scope, distribution, domainName?, zone?)` | `AliasARecord`, `AliasAaaaRecord` | Route 53 A and AAAA alias records. |
 | `relativeRecordName(domainName, zoneName)` | — | `auth.example.com` in `example.com` → `auth`. |
+| `HOSTED_ZONE_ID`, `DOMAIN_CERTIFICATE_ID`, `ALIAS_A_RECORD_ID`, `ALIAS_AAAA_RECORD_ID` | — | The construct ID constants above, for test assertions. `HOSTED_ZONE_ID` is the construct ID `"HostedZone"`, not a Route 53 zone id. |
 
 ## Edge routing (`src/edge-routing`)
 
@@ -59,6 +68,7 @@ Also exported: `SPA_REWRITE_CODE`, `parseRouteKey`, `applyRouteThrottles`, `buil
 | `createApiRepository(scope, props)` | `ApiRepository` | Name `<service>-api[-stage]`, scan on push, RETAIN, `maxImageCount` (default 10). The Lambda-service pull statement is scoped to `function:<repositoryName>*` (`lambdaFunctionNamePattern`; `false` defers it to `createContainerFunction`). |
 | `allowLambdaServicePull(repository, pattern)` | — | Adds that pull statement explicitly. |
 | `createContainerFunction(scope, props)` → `{ fn, liveAlias }` | `ApiFunction`, `LiveAlias` (`live`) | ARM64 `DockerImageFunction`. `code`: `{ kind: "asset", directory, exclude? }` or `{ kind: "ecr", repository, tagOrDigest? = "latest" }`. `logging`: `{ kind: "log-group" }` (default, `ApiLogGroup`, 2 weeks) or `{ kind: "retention", retention }`. `memorySize` 512, `timeout` 30 s, `reservedConcurrentExecutions?`, `retainVersions?`, `environment?`, `ssmParameterPrefix`, `ssmActions?` (default `ssm:GetParameter`, `ssm:GetParametersByPath`), `allowSesSend?`, `repository?`, `lambdaServicePullPattern?`, `ids?`. Active X-Ray tracing, no VPC. |
+| `DEFAULT_SSM_ACTIONS` | — | `["ssm:GetParameter", "ssm:GetParametersByPath"]`, the `createContainerFunction` default for `ssmActions`. |
 | `DEFAULT_DOCKER_ASSET_EXCLUDES`, `dockerAssetExcludes(...extra)` | — | Frozen default excludes; extras are prepended and de-duplicated. |
 | `emitStandardOutputs(scope, props)` | outputs below | Props: `siteBucket`, `distribution`, `fn`, `repository`, `httpApi`, `domainName?`, `legacyAliases?`, `omit?`, `extra?` (collisions throw). |
 | `STANDARD_OUTPUT_KEYS` | — | `SiteBucketName`, `DistributionId`, `LambdaFunctionName`, `EcrRepositoryUri`, `DomainUrl` (custom domain or CloudFront URL), `CloudFrontUrl`, `HttpApiEndpoint`. |
@@ -78,6 +88,34 @@ Also exported: `SPA_REWRITE_CODE`, `parseRouteKey`, `applyRouteThrottles`, `buil
 | `enforceSSL` | `true` | `false` only to keep identity-service's live topic unchanged. |
 
 All alarms use `TreatMissingData: notBreaching` and one evaluation period.
+
+## Exported types
+
+Every type is exported for consumers that build props objects or wrap factories.
+
+| Module | Type | Shape |
+|---|---|---|
+| Core | `ResolvedStage` | `{ stage, nameSuffix }` from `resolveStage`. |
+| Core | `NagSuppression` | `{ id, reason, appliesTo? }` for `suppressNagRules`. |
+| Core | `LogicalIdOverrides` | `Partial<Record<K, string>>`, the shape of every `ids` bag. |
+| OIDC | `GitHubRoleBaseProps` | Shared role props: `serviceName`, `githubRepo`, `stackNamePattern`, `stage?`, `roleName?`, `legacyWildcardScopes?`, `cdkQualifier?`. |
+| OIDC | `GitHubDeployRoleProps`, `GitHubPreflightRoleProps` | Props of the two role factories. The deploy role adds `ssmParameterPrefix` and `targets`. |
+| OIDC | `GitHubOidcRoleStackProps` | Props of `GitHubOidcRoleStack` (listed above). |
+| OIDC | `DeployTargets`, `ResourceDeployTargets`, `PatternDeployTargets` | The union and its `kind: "resources"` / `kind: "patterns"` members. |
+| OIDC | `GitHubRepoRef`, `PolicyScope` | `{ owner, name }` from `parseGitHubRepo`; the input of the pure statement builders. |
+| Domain | `CustomDomainInput`, `CustomDomainConfig` | Domain props (above); the resolved `{ certificate?, domainNames?, hostedZone? }`. |
+| Edge routing | `EdgeRoutingProps`, `EdgeRoutingResult` | Props and result of `createEdgeRouting`. |
+| Edge routing | `EdgeRoutingIds`, `EdgeRoutingIdKey` | The `ids` bag (plus `explicitOacId`) and its keys (`DEFAULT_EDGE_IDS`). |
+| Edge routing | `HttpRouteSpec` | `{ path, methods }`, one entry of `routes`. |
+| Edge routing | `ApiOriginDomainStrategy` | `"fn-split"` (default) or `"execute-api"`. |
+| Edge routing | `RouteThrottle`, `RouteThrottles` | `{ rateLimit, burstLimit }`; a map keyed by route key such as `"POST /v1/login"`. |
+| Edge routing | `CachedBehaviorSpec`, `CachedBehaviorSpecs` | One cached behavior; a map keyed by path pattern. |
+| Serverless API | `SiteBucketProps`, `ApiRepositoryProps` | Props of `createSiteBucket` and `createApiRepository`. |
+| Serverless API | `ContainerFunctionProps`, `ContainerFunctionResult` | Props of `createContainerFunction`; its result, `{ fn, liveAlias }`. |
+| Serverless API | `ContainerCodeSource`, `AssetCodeSource`, `EcrCodeSource` | The `code` union: `{ kind: "asset", directory, exclude? }` or `{ kind: "ecr", repository, tagOrDigest? }`. |
+| Serverless API | `FunctionLogging` | `{ kind: "log-group", retention?, id?, removalPolicy? }` (default) or `{ kind: "retention", retention }`. |
+| Serverless API | `StandardOutputsProps`, `StandardOutputKey`, `LegacyAliasableKey` | Props of `emitStandardOutputs`; the union of `STANDARD_OUTPUT_KEYS`; the keys of `LEGACY_OUTPUT_KEYS`. |
+| Monitoring | `ApiMonitoringProps` | Props of `ApiMonitoring` (above). |
 
 ## Consumer output keys
 

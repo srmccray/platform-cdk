@@ -43,4 +43,4 @@ component: core
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0018`: Agent-first polyrepo documentation with export, link, and example drift gates](../../backlog/refined/0018-agent-first-polyrepo-documentation-with-drift-gates.md)
+- [`TASK-0018`: Agent-first polyrepo documentation with export, link, and example drift gates](../../backlog/complete/0018-agent-first-polyrepo-documentation-with-drift-gates.md)

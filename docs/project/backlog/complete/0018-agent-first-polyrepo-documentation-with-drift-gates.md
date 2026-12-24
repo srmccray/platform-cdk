@@ -1,9 +1,7 @@
 ---
-id: '0018'
+id: 0018
 title: Agent-first polyrepo documentation with export, link, and example drift gates
-status: Refined
-created: 2026-12-24
-target_bc: core
+status: Complete
 dependencies:
 - TASK-0013
 - TASK-0015
@@ -19,6 +17,7 @@ governing_prds:
 - PRD-0006
 governing_stories:
 - US-0007
+target_bc: core
 ---
 
 # TASK-0018: Agent-first polyrepo documentation with export, link, and example drift gates
