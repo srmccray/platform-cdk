@@ -49,3 +49,4 @@ component: serverless_api
 - [`TASK-0016`: Upstream spec-ops secret scanner false positive on npm lockfile SRI integrity hashes](../../backlog/complete/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
 - [`TASK-0017`: Upstream platform-ci hooks compatibility with spec-ops worktree finish and TypeScript repos](../../backlog/complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
 - [`TASK-0020`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/complete/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)
+- [`TASK-0021`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/refined/0021-document-release-driving-commit-messages-and-automa.md)
