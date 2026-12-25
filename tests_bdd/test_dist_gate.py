@@ -23,6 +23,16 @@ GIT_ENV = {
 }
 
 
+def _isolated_env() -> dict[str, str]:
+    """os.environ without the GIT_* variables a git hook exports.
+
+    Under pre-push, GIT_DIR / GIT_INDEX_FILE point at the real repository, so a
+    fixture repo inheriting them commits onto the branch being pushed instead.
+    """
+    inherited = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return {**inherited, **GIT_ENV}
+
+
 def _run(cwd: Path, *cmd: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         list(cmd),
@@ -30,7 +40,7 @@ def _run(cwd: Path, *cmd: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        env={**os.environ, **GIT_ENV},
+        env=_isolated_env(),
     )
 
 
