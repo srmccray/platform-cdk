@@ -7,6 +7,7 @@ import {
   GitHubOidcRoleStack,
   createApiRepository,
   createContainerFunction,
+  createScheduledInvocation,
   createEdgeRouting,
   createGitHubDeployRole,
   createGitHubPreflightRole,
@@ -28,6 +29,7 @@ function projectThreeStack(): cdk.Stack {
     allowSesSend: true,
   });
   const edge = createEdgeRouting(stack, { serviceName: "project-three", siteBucket, apiHandler: liveAlias });
+  createScheduledInvocation(stack, { serviceName: "project-three", name: "nightly", target: liveAlias, expression: "cron(0 9 * * ? *)" });
   new ApiMonitoring(stack, "Monitoring", { serviceName: "project-three", apiFunction: fn, httpApi: edge.httpApi, alertEmail: "ops@example.com" });
   const common = { serviceName: "project-three", githubRepo: "example/project-three", stackNamePattern: stack.stackName };
   createGitHubDeployRole(stack, { ...common, ssmParameterPrefix: "/project-three/prod", targets: { kind: "resources", bucket: siteBucket, repository, fn, distributionId: edge.distribution.distributionId } });
