@@ -1,7 +1,8 @@
 ---
 id: '0023'
 title: "Opt-in viewer gate on createEdgeRouting"
-status: Refined
+status: Complete
+prs: ["#17"]
 created: 2026-12-25
 target_bc: edge_routing
 dependencies: []
@@ -70,3 +71,12 @@ Scenario: Viewer gate leaves API and health behaviors ungated and changes nothin
 3. `dist/` is rebuilt (`npm run check:dist`).
 4. `docs/` documents `viewerGate`, the cookie format, and seeding the first key.
 5. `npm test`, `uv run pytest` and `uv run spec-ops health` pass.
+
+## Completion Evidence (2026-12-25)
+
+Released in **v0.3.0** (`b3900b491948b3d6d7b0faae8d7cea85842a218b`).
+
+- Without `viewerGate`, templates are unchanged and both parity fixtures still match.
+- Tests run the exact synthesized function code with Node `crypto` and an in-memory KeyValueStore.
+- fast-check covers token tampering and the SPA rewrite.
+- #17 also fixed `test_dist_gate.py`, which leaked fixture commits into the branch being pushed when it ran under `pre-push`.

@@ -24,4 +24,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0020 (Complete)**: [`0020-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - **TASK-0021 (Complete)**: [`0021-document-release-driving-commit-messages-and-automa`](complete/0021-document-release-driving-commit-messages-and-automa.md)
 - **TASK-0022 (Complete)**: [`0022-keep-auto-merge-pin-prs-up-to-date-with-main`](complete/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
-- **TASK-0023 (Refined)**: [`0023-opt-in-viewer-gate-on-createedgerouting`](refined/0023-opt-in-viewer-gate-on-createedgerouting.md)
+- **TASK-0023 (Complete)**: [`0023-opt-in-viewer-gate-on-createedgerouting`](complete/0023-opt-in-viewer-gate-on-createedgerouting.md)
