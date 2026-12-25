@@ -15,7 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PLATFORM_CDK_VERSION = void 0;
-exports.PLATFORM_CDK_VERSION = "0.1.0";
+exports.PLATFORM_CDK_VERSION = "0.2.0";
 __exportStar(require("./core"), exports);
 __exportStar(require("./domain"), exports);
 __exportStar(require("./edge-routing"), exports);

@@ -1,6 +1,6 @@
 {
   "name": "@srmccray/platform-cdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reusable AWS CDK serverless constructs (GitHub OIDC, CloudFront/S3 SPA + HTTP API v2 edge routing, ARM64 Docker Lambda, CloudWatch/SNS monitoring) for the srmccray polyrepo.",
   "license": "MIT",
   "main": "dist/index.js",

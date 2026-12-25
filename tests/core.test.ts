@@ -12,7 +12,7 @@ import { synth, synthWithNag } from "./support/synth";
 
 describe("core shared kernel", () => {
   it("Test harness and shared kernel initialize cleanly", () => {
-    assert.equal(PLATFORM_CDK_VERSION, "0.1.0");
+    assert.equal(PLATFORM_CDK_VERSION, "0.2.0");
     assert.deepEqual(resolveStage("dev"), { stage: "dev", nameSuffix: "-dev" });
     const { template } = synth((s) => new cdk.CfnWaitConditionHandle(s, "Probe"));
     assert.ok(template.toJSON());
