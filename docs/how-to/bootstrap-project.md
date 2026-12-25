@@ -4,7 +4,7 @@ This takes a new service from an `infra/` that synthesizes (see the [agent playb
 
 Assumptions: the stack follows the playbook template (app stack `MyServiceStack` plus `MyServiceStackOidcRoles`), the region is `us-east-1`, and the repository already has platform-ci CI and hooks (platform-ci's `platform-ci bootstrap`).
 
-> **Status:** the order below follows from how Lambda image functions, the OIDC role stack and `reusable-deploy-serverless.yml` work, and from the two existing services. No Project #3 has run steps 3–5 yet; if one deviates, fix this page in the same PR.
+> **Status:** local-weather (Project #3) ran steps 1–5 end to end on 2026-12-24 with platform-cdk v0.2.0. Its first deploy took about 7 minutes (CloudFront, ACM and Route 53 included), and the first CI release then passed migrations, the static sync, the image smoke test and Trivy, and the live smoke check. The two pitfalls it hit are noted in step 4. If a later project deviates, fix this page in the same PR.
 
 ## 1. Prepare the AWS account (once per account and region)
 
@@ -59,8 +59,13 @@ npx cdk deploy MyServiceStack -c firstDeploy=true --require-approval never
 REPO=$(aws cloudformation describe-stacks --stack-name MyServiceStack \
   --query "Stacks[0].Outputs[?OutputKey=='EcrRepositoryUri'].OutputValue" --output text)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
-docker build --platform linux/arm64 --provenance=false -t "$REPO:latest" .. && docker push "$REPO:latest"
+docker build --platform linux/arm64 --provenance=false -t "${REPO}:latest" .. && docker push "${REPO}:latest"
 ```
+
+Two pitfalls from the first real run:
+
+- **Keep the braces** in `"${REPO}:latest"`. In zsh, the macOS default shell, `"$REPO:latest"` applies the `:l` (lowercase) history modifier, and the push goes to a repository named `…-apiatest`.
+- **Do not `COPY` Markdown in the Dockerfile.** The asset build in step 4a uses `DEFAULT_DOCKER_ASSET_EXCLUDES`, which contains `*.md`, so `COPY pyproject.toml uv.lock README.md ./` fails with `"/README.md": not found`. CI's plain `docker build` would pass, so the failure shows up only here. `uv export --no-emit-project` does not need the README.
 
 From then on, never pass `firstDeploy`. The next `cdk deploy` (from CI) switches the function back to `<repo>:latest` in place, without replacing it. After that, the workflow pushes `:<git-sha>` and `:latest`, publishes a version and moves the `live` alias.
 
