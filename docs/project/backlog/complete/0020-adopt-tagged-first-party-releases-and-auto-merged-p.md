@@ -1,7 +1,8 @@
 ---
 id: '0020'
 title: "Adopt tagged first-party releases and auto-merged pin bumps"
-status: Refined
+status: Complete
+prs: ["#7"]
 created: 2026-12-24
 target_bc: core
 allows_dependencies: true
