@@ -85,6 +85,24 @@ From then on, never pass `firstDeploy`. The next `cdk deploy` (from CI) switches
 
 Following the PMaC rules in the service's own `docs/project/`, record the bootstrap in the task that delivered it: account bootstrap, role stack outputs (account id redacted), first-deploy run URL and smoke-check output. Never commit account ids, zone ids or role ARNs to public docs; write `<account>` and `<zone>`.
 
+## Seed viewer-gate keys
+
+Skip this unless the stack sets `viewerGate` on `createEdgeRouting`. Until a key exists, every page request is redirected to sign-in. That is safe, but nobody can see the site.
+
+1. **Generate a secret** and store it where the app that mints the cookie reads it, for example SSM `/<service>/prod/SITE_SESSION_KEYS`:
+   ```bash
+   SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=')
+   ```
+2. **Write it** to the store under a key id. The store ARN is a stack output, or find it with `aws cloudfront list-key-value-stores`:
+   ```bash
+   ETAG=$(aws cloudfront-keyvaluestore describe-key-value-store --kvs-arn "$KVS_ARN" --query ETag --output text)
+   aws cloudfront-keyvaluestore put-key --kvs-arn "$KVS_ARN" --key k1 --value "$SECRET" --if-match "$ETAG"
+   ```
+3. **Rotate without logging anyone out:**
+   1. Put `k2`.
+   2. Switch the app to mint with `kid: "k2"`.
+   3. Once the longest cookie lifetime has passed, delete `k1` with `aws cloudfront-keyvaluestore delete-key`.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

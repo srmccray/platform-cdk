@@ -1,4 +1,4 @@
-Feature: Optional custom domain and CloudFront HTTP API edge routing (US-0002, TASK-0004, TASK-0005, TASK-0006)
+Feature: Optional custom domain and CloudFront HTTP API edge routing (US-0002, TASK-0004, TASK-0005, TASK-0006, TASK-0023)
 
   Scenario: Default edge routing synthesizes OAC SPA rewrite and uncached API behaviors without a domain
     Given createEdgeRouting called with a site bucket, a live alias, and uncachedPathPatterns ["/api/*", "/healthz"] and no domainName
@@ -17,3 +17,18 @@ Feature: Optional custom domain and CloudFront HTTP API edge routing (US-0002, T
     When Ops synthesizes the template
     Then logical IDs Distribution, LambdaIntegration, PortalOAC, HttpApi, and SpaRewriteFunction are present
     And the default AWS::ApiGatewayV2::Stage carries DefaultRouteSettings, RouteSettings, and a DependsOn entry for every throttled route
+
+  Scenario: Viewer gate redirects unsigned page requests and rejects unsigned JSON with 401
+    Given createEdgeRouting with viewerGate signInPath "/api/v1/auth/resume" and jsonPathPatterns ["/data/*"]
+    When the synthesized viewer-request function runs against a request for "/history" with no session cookie
+    Then it answers 302 with Location "/api/v1/auth/resume?return_to=%2Fhistory" and an unsigned "/data/now.json" request answers 401
+
+  Scenario: Viewer gate forwards a valid session cookie through the SPA rewrite
+    Given a KeyValueStore holding key "k1" and a cookie signed with "k1" that expires in the future
+    When the synthesized viewer-request function runs against a request for "/history"
+    Then the request is forwarded with uri "/index.html", and expired, tampered, wrong-alg or unknown-kid cookies are redirected instead
+
+  Scenario: Viewer gate leaves API and health behaviors ungated and changes nothing when unset
+    Given a gated distribution with a cached behavior
+    When Ops asserts the template with Template.fromStack
+    Then the default and cached behaviors carry a cloudfront-js-2.0 function bound to the KeyValueStore, "/api/*" and "/healthz" carry none, and without viewerGate the template is unchanged

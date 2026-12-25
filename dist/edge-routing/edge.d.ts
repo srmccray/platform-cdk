@@ -8,6 +8,7 @@ import { type LogicalIdOverrides } from "../core";
 import { type CustomDomainInput } from "../domain";
 import { type CachedBehaviorSpecs } from "./cached-behaviors";
 import { type RouteThrottle, type RouteThrottles } from "./throttles";
+import { type ViewerGateProps, type ViewerGateResult } from "./viewer-gate";
 export declare const DEFAULT_EDGE_IDS: {
     readonly httpApiId: "HttpApi";
     readonly integrationId: "ApiLambdaIntegration";
@@ -55,6 +56,11 @@ export interface EdgeRoutingProps extends CustomDomainInput {
     readonly routeThrottles?: RouteThrottles;
     /** `$default` stage default route throttle (identity: 100 rps / 200 burst). */
     readonly defaultRouteThrottle?: RouteThrottle;
+    /**
+     * Opt-in sign-in gate (TASK-0023): the default and cached behaviors require a
+     * valid HS256 site cookie; uncached API paths stay open. Unset, nothing changes.
+     */
+    readonly viewerGate?: ViewerGateProps;
     /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
     readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }
@@ -65,6 +71,8 @@ export interface EdgeRoutingResult {
     readonly spaRewriteFunction: cloudfront.Function;
     readonly apiOrigin: cloudfront.IOrigin;
     readonly domainNames?: string[];
+    /** Present when `viewerGate` is set; `spaRewriteFunction` is then the composed gate. */
+    readonly viewerGate?: ViewerGateResult;
 }
 /**
  * Scope-attaching factory (ADR-0013): HTTP API v2, CloudFront distribution with

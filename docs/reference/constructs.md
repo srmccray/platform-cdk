@@ -43,7 +43,7 @@ Import everything from the package root: `import { createEdgeRouting } from "@sr
 
 ## Edge routing (`src/edge-routing`)
 
-`createEdgeRouting(scope: cdk.Stack, props)` → `{ httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames }`
+`createEdgeRouting(scope: cdk.Stack, props)` → `{ httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames, viewerGate? }`
 
 | Prop | Default | Notes |
 |---|---|---|
@@ -54,11 +54,41 @@ Import everything from the package root: `import { createEdgeRouting } from "@sr
 | `cachedBehaviors` | none | `{ "/path/*": { cachePolicyId, minTtl, defaultTtl, maxTtl, allowedMethods?, enableAcceptEncodingGzip?, enableAcceptEncodingBrotli? } }`, placed before the uncached behaviors. |
 | `routeThrottles`, `defaultRouteThrottle` | none | `{ "POST /v1/login": { rateLimit, burstLimit } }`; stage default throttle. |
 | `apiOriginDomain` | `"fn-split"` | `"execute-api"` reproduces identity-service's `<apiId>.execute-api.<region>.amazonaws.com`. |
+| `viewerGate` | none | Opt-in sign-in gate (see [Viewer gate](#viewer-gate)). Unset, the template is unchanged. |
 | `configureHttpApi(httpApi, integration)` | — | Escape hatch for extra routes; add your own `AwsSolutions-APIG4` reason. |
 | `ids` | `DEFAULT_EDGE_IDS`: `HttpApi`, `ApiLambdaIntegration`, `SiteDistribution`, `SpaRewriteFunction` | Plus `explicitOacId` (identity: `PortalOAC`). |
 | domain props | — | As `CustomDomainInput`. |
 
 Also exported: `SPA_REWRITE_CODE`, `parseRouteKey`, `applyRouteThrottles`, `buildCachedBehaviors`, `DEFAULT_UNCACHED_PATH_PATTERNS`.
+
+### Viewer gate
+
+`viewerGate: { signInPath, cookieName?, jsonPathPatterns?, keyValueStoreId?, cachedFunctionId? }` requires sign-in before CloudFront serves the site. Use it for a private site (local-weather PRD-0010).
+
+**Where it applies:**
+- **Default behaviour:** `SpaRewriteFunction` becomes one `cloudfront-js-2.0` viewer-request function that checks the session cookie and then applies the SPA rewrite. CloudFront allows one function per event type per behaviour, so the two are composed. It keeps the same logical id.
+- **Each `cachedBehaviors` entry:** gets a gate-only function, `ViewerGateCachedFunction`, without the rewrite.
+- **`uncachedPathPatterns` (`/api/*`, `/healthz`):** never gated. `signInPath` must fall under one of them, or every sign-in would loop; `createEdgeRouting` throws otherwise.
+
+**The cookie.** `cookieName` (default `site_session`, from `DEFAULT_VIEWER_GATE_COOKIE`) holds a compact HS256 JWT:
+- header `{"alg":"HS256","kid":"<key id>"}`
+- payload `{"exp":<unix seconds>, ...}`
+- signature `base64url(HMAC-SHA256(secret, "<header>.<payload>"))`, unpadded
+
+The function looks up `secret` under `kid` in the `KeyValueStore` (`ViewerGateKeys`), compares signatures in constant time, and requires `exp` to be in the future. Runtime 2.0 has no RSA, which is why the cookie is HS256 rather than an identity-provider RS256 token.
+
+**When the check fails:**
+- A URI matching `jsonPathPatterns` answers `401`. A trailing `*` makes a pattern a prefix, otherwise it is exact (see `matchesPathPattern`).
+- Any other URI answers `302` to `<signInPath>?return_to=<encoded uri and query>`.
+- Both responses carry `cache-control: no-store`.
+
+**What you get back.** `result.viewerGate` is `{ keyValueStore, function, cachedFunction? }` (`ViewerGateResult`). Seed and rotate keys as in [Seed viewer-gate keys](../how-to/bootstrap-project.md#seed-viewer-gate-keys).
+
+**Also exported:**
+- `ViewerGateProps`, `ViewerGateResult`
+- `viewerGateCode` and `ViewerGateCodeOptions` (the generated source)
+- `resolveViewerGate`, `createGateFunction`, `matchesPathPattern`
+- `CLOUDFRONT_FUNCTION_MAX_BYTES` (10 KB)
 
 ## Serverless API (`src/serverless-api`)
 
@@ -113,6 +143,7 @@ Every type is exported for consumers that build props objects or wrap factories.
 | Edge routing | `ApiOriginDomainStrategy` | `"fn-split"` (default) or `"execute-api"`. |
 | Edge routing | `RouteThrottle`, `RouteThrottles` | `{ rateLimit, burstLimit }`; a map keyed by route key such as `"POST /v1/login"`. |
 | Edge routing | `CachedBehaviorSpec`, `CachedBehaviorSpecs` | One cached behavior; a map keyed by path pattern. |
+| Edge routing | `ViewerGateProps`, `ViewerGateResult`, `ViewerGateCodeOptions` | The `viewerGate` prop, its result, and the options of `viewerGateCode`. |
 | Serverless API | `SiteBucketProps`, `ApiRepositoryProps` | Props of `createSiteBucket` and `createApiRepository`. |
 | Serverless API | `ContainerFunctionProps`, `ContainerFunctionResult` | Props of `createContainerFunction`; its result, `{ fn, liveAlias }`. |
 | Serverless API | `ContainerCodeSource`, `AssetCodeSource`, `EcrCodeSource` | The `code` union: `{ kind: "asset", directory, exclude? }` or `{ kind: "ecr", repository, tagOrDigest? }`. |

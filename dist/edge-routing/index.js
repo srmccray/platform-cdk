@@ -19,3 +19,4 @@ __exportStar(require("./edge"), exports);
 __exportStar(require("./spa"), exports);
 __exportStar(require("./cached-behaviors"), exports);
 __exportStar(require("./throttles"), exports);
+__exportStar(require("./viewer-gate"), exports);
