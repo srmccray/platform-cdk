@@ -1,7 +1,8 @@
 ---
 id: '0024'
 title: "Register srmccray/project-template in first-party release consumers"
-status: Refined
+status: Complete
+prs: ["#22"]
 created: 2026-12-25
 target_bc: core
 dependencies:

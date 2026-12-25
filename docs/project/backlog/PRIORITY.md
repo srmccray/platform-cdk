@@ -25,4 +25,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0021 (Complete)**: [`0021-document-release-driving-commit-messages-and-automa`](complete/0021-document-release-driving-commit-messages-and-automa.md)
 - **TASK-0022 (Complete)**: [`0022-keep-auto-merge-pin-prs-up-to-date-with-main`](complete/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
 - **TASK-0023 (Complete)**: [`0023-opt-in-viewer-gate-on-createedgerouting`](complete/0023-opt-in-viewer-gate-on-createedgerouting.md)
-- **TASK-0024 (Refined)**: [`0024-register-project-template-in-release-consumers`](refined/0024-register-project-template-in-release-consumers.md)
+- **TASK-0024 (Complete)**: [`0024-register-project-template-in-release-consumers`](complete/0024-register-project-template-in-release-consumers.md)
