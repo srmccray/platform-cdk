@@ -1,7 +1,8 @@
 ---
 id: '0022'
 title: "Keep auto-merge pin PRs up to date with main"
-status: Refined
+status: Complete
+prs: ["#13"]
 created: 2026-12-24
 target_bc: core
 dependencies:
