@@ -50,4 +50,4 @@ component: serverless_api
 - [`TASK-0017`: Upstream platform-ci hooks compatibility with spec-ops worktree finish and TypeScript repos](../../backlog/complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
 - [`TASK-0020`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/complete/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - [`TASK-0021`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/complete/0021-document-release-driving-commit-messages-and-automa.md)
-- [`TASK-0022`: Keep auto-merge pin PRs up to date with main](../../backlog/refined/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
+- [`TASK-0022`: Keep auto-merge pin PRs up to date with main](../../backlog/complete/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
