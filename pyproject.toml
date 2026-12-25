@@ -19,7 +19,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "cbe8dd460130e173b90ab653d7832ffef7eae526" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "ca804c493978ec416ba59906e7e1382141767790" } # v0.1.0
 
 [tool.pytest.ini_options]
 testpaths = ["tests_bdd"]
@@ -43,8 +43,19 @@ pre_push = ["uv lock --check", "npm test", "uv run pytest"]
 # one pull request per task; provenance is the `SpecOps-Task:` trailer on each
 # squash commit in main, not a `prs:` list. See docs/explanation/ci-and-supply-chain.md.
 require_prs_on_complete = false
+# ADR-0017: SHA-pin-only srmccray/* PRs (reusable-bump-pins.yml) pass --verify-pr
+# without a SpecOps-Task trailer.
+first_party_owners = ["srmccray"]
 
 [tool.platform_ci.branch_protection]
 repo = "srmccray/platform-cdk"
 branch = "main"
 required_checks = ["CDK TypeScript, Dist & SpecOps Gate"]
+
+[tool.platform_ci.release]
+# ADR-0017: notified with first-party-release after each tag.
+consumers = [
+    "srmccray/identity-service",
+    "srmccray/movie-ranking-v2",
+    "srmccray/local-weather",
+]
