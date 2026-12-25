@@ -2,7 +2,7 @@
 id: 0019
 title: Add createScheduledInvocation for EventBridge Scheduler targets on a Lambda
   live alias
-status: Refined
+status: Complete
 dependencies:
 - TASK-0008
 governing_adrs:
@@ -67,3 +67,10 @@ Scenario: Invalid schedule expressions fail at synth time
 3. `npm run typecheck`, `npm run check:dist` (rebuilt `dist/` committed), `uv run spec-ops health`, `uv lock --check` and `uv run platform-ci invariants --all` pass.
 4. `docs/reference/constructs.md` documents every new export. Every new source and test file is under 400 lines (ADR-0002).
 5. A release row (minor bump; additive, opt-in, no consumer impact) is recorded after integration.
+
+## Completion Evidence
+- **Merged:** spec #2 and feature #3 (`09bece0`, `feat(task-0019)`), rebased onto `main`.
+- **Released:** v0.2.0 at `7f2192fc450d33fcb33156b9bb7074d35a28441f` (tag `v0.2.0`), with `PLATFORM_CDK_VERSION` and `dist/` rebuilt (`npm run check:dist` clean). The row in `docs/reference/releases.md` records the consumer impact as additive (no-op for consumers that do not call it).
+- **Tests:** `npm test` 87/87, including the 9 `tests/schedule.test.ts` cases and both US-0003 scenario names. The cdk-nag suite stack now carries a nightly schedule, and `AwsSolutions-SQS3` is the only suppression. `uv run pytest` 24 passed; `tests_bdd/test_release_consumption.py` installs and synthesizes from the v0.2.0 SHA.
+- **Gates:** `spec-ops health`, `platform-ci invariants --all`, `supply-chain` and `specops-guard --check-graph` pass.
+- **First consumer:** local-weather (its Group E ingestion schedule) will pin the v0.2.0 SHA.
