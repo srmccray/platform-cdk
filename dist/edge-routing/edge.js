@@ -45,6 +45,7 @@ const domain_1 = require("../domain");
 const cached_behaviors_1 = require("./cached-behaviors");
 const spa_1 = require("./spa");
 const throttles_1 = require("./throttles");
+const viewer_gate_1 = require("./viewer-gate");
 exports.DEFAULT_EDGE_IDS = {
     httpApiId: "HttpApi",
     integrationId: "ApiLambdaIntegration",
@@ -94,9 +95,16 @@ function createEdgeRouting(scope, props) {
         })
         : origins.S3BucketOrigin.withOriginAccessControl(props.siteBucket);
     const apiOrigin = apiOriginFor(scope, httpApi, props.apiOriginDomain ?? "fn-split");
-    const spaRewriteFunction = new cloudfront.Function(scope, ids.spaRewriteFunctionId, {
-        code: cloudfront.FunctionCode.fromInline(spa_1.SPA_REWRITE_CODE),
-    });
+    const uncachedPatterns = props.uncachedPathPatterns ?? exports.DEFAULT_UNCACHED_PATH_PATTERNS;
+    const gate = props.viewerGate ? (0, viewer_gate_1.resolveViewerGate)(props.viewerGate, uncachedPatterns) : undefined;
+    const keyValueStore = gate
+        ? new cloudfront.KeyValueStore(scope, props.viewerGate?.keyValueStoreId ?? "ViewerGateKeys")
+        : undefined;
+    const spaRewriteFunction = gate && keyValueStore
+        ? (0, viewer_gate_1.createGateFunction)(scope, ids.spaRewriteFunctionId, keyValueStore, { ...gate, rewrite: true })
+        : new cloudfront.Function(scope, ids.spaRewriteFunctionId, {
+            code: cloudfront.FunctionCode.fromInline(spa_1.SPA_REWRITE_CODE),
+        });
     const uncached = {
         origin: apiOrigin,
         allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
@@ -104,10 +112,22 @@ function createEdgeRouting(scope, props) {
         cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
         originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
     };
-    const additionalBehaviors = {
-        ...(0, cached_behaviors_1.buildCachedBehaviors)(scope, apiOrigin, props.cachedBehaviors),
-    };
-    for (const pattern of props.uncachedPathPatterns ?? exports.DEFAULT_UNCACHED_PATH_PATTERNS) {
+    const cachedBehaviors = (0, cached_behaviors_1.buildCachedBehaviors)(scope, apiOrigin, props.cachedBehaviors);
+    const cachedFunction = gate && keyValueStore && Object.keys(cachedBehaviors).length > 0
+        ? (0, viewer_gate_1.createGateFunction)(scope, props.viewerGate?.cachedFunctionId ?? "ViewerGateCachedFunction", keyValueStore, { ...gate, rewrite: false })
+        : undefined;
+    const additionalBehaviors = {};
+    for (const [pattern, behavior] of Object.entries(cachedBehaviors)) {
+        additionalBehaviors[pattern] = cachedFunction
+            ? {
+                ...behavior,
+                functionAssociations: [
+                    { function: cachedFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+                ],
+            }
+            : behavior;
+    }
+    for (const pattern of uncachedPatterns) {
         if (pattern in additionalBehaviors)
             throw new Error(`Duplicate cache behavior path pattern: ${pattern}`);
         additionalBehaviors[pattern] = uncached;
@@ -141,5 +161,15 @@ function createEdgeRouting(scope, props) {
         { id: "AwsSolutions-APIG1", reason: "HTTP API access logs exceed the idle cost target; the Lambda logs and traces every request." },
         { id: "AwsSolutions-APIG4", reason: "Authorization is enforced by the application (sessions, OAuth tokens); health and public routes are unauthenticated by design." },
     ]);
-    return { httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames: domain.domainNames };
+    return {
+        httpApi,
+        integration,
+        distribution,
+        spaRewriteFunction,
+        apiOrigin,
+        domainNames: domain.domainNames,
+        ...(keyValueStore
+            ? { viewerGate: { keyValueStore, function: spaRewriteFunction, cachedFunction } }
+            : {}),
+    };
 }

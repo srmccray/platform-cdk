@@ -10,6 +10,7 @@ import { type CustomDomainInput, attachAliasRecords, resolveCustomDomain } from 
 import { type CachedBehaviorSpecs, buildCachedBehaviors } from "./cached-behaviors";
 import { SPA_REWRITE_CODE } from "./spa";
 import { type RouteThrottle, type RouteThrottles, applyRouteThrottles } from "./throttles";
+import { type ViewerGateProps, type ViewerGateResult, createGateFunction, resolveViewerGate } from "./viewer-gate";
 
 export const DEFAULT_EDGE_IDS = {
   httpApiId: "HttpApi",
@@ -67,6 +68,11 @@ export interface EdgeRoutingProps extends CustomDomainInput {
   readonly routeThrottles?: RouteThrottles;
   /** `$default` stage default route throttle (identity: 100 rps / 200 burst). */
   readonly defaultRouteThrottle?: RouteThrottle;
+  /**
+   * Opt-in sign-in gate (TASK-0023): the default and cached behaviors require a
+   * valid HS256 site cookie; uncached API paths stay open. Unset, nothing changes.
+   */
+  readonly viewerGate?: ViewerGateProps;
   /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
   readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }
@@ -78,6 +84,8 @@ export interface EdgeRoutingResult {
   readonly spaRewriteFunction: cloudfront.Function;
   readonly apiOrigin: cloudfront.IOrigin;
   readonly domainNames?: string[];
+  /** Present when `viewerGate` is set; `spaRewriteFunction` is then the composed gate. */
+  readonly viewerGate?: ViewerGateResult;
 }
 
 function apiOriginFor(scope: cdk.Stack, httpApi: apigwv2.HttpApi, strategy: ApiOriginDomainStrategy): cloudfront.IOrigin {
@@ -119,9 +127,17 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
       })
     : origins.S3BucketOrigin.withOriginAccessControl(props.siteBucket);
   const apiOrigin = apiOriginFor(scope, httpApi, props.apiOriginDomain ?? "fn-split");
-  const spaRewriteFunction = new cloudfront.Function(scope, ids.spaRewriteFunctionId, {
-    code: cloudfront.FunctionCode.fromInline(SPA_REWRITE_CODE),
-  });
+  const uncachedPatterns = props.uncachedPathPatterns ?? DEFAULT_UNCACHED_PATH_PATTERNS;
+  const gate = props.viewerGate ? resolveViewerGate(props.viewerGate, uncachedPatterns) : undefined;
+  const keyValueStore = gate
+    ? new cloudfront.KeyValueStore(scope, props.viewerGate?.keyValueStoreId ?? "ViewerGateKeys")
+    : undefined;
+  const spaRewriteFunction =
+    gate && keyValueStore
+      ? createGateFunction(scope, ids.spaRewriteFunctionId, keyValueStore, { ...gate, rewrite: true })
+      : new cloudfront.Function(scope, ids.spaRewriteFunctionId, {
+          code: cloudfront.FunctionCode.fromInline(SPA_REWRITE_CODE),
+        });
 
   const uncached: cloudfront.BehaviorOptions = {
     origin: apiOrigin,
@@ -130,10 +146,28 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
     originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
   };
-  const additionalBehaviors: Record<string, cloudfront.BehaviorOptions> = {
-    ...buildCachedBehaviors(scope, apiOrigin, props.cachedBehaviors),
-  };
-  for (const pattern of props.uncachedPathPatterns ?? DEFAULT_UNCACHED_PATH_PATTERNS) {
+  const cachedBehaviors = buildCachedBehaviors(scope, apiOrigin, props.cachedBehaviors);
+  const cachedFunction =
+    gate && keyValueStore && Object.keys(cachedBehaviors).length > 0
+      ? createGateFunction(
+          scope,
+          props.viewerGate?.cachedFunctionId ?? "ViewerGateCachedFunction",
+          keyValueStore,
+          { ...gate, rewrite: false },
+        )
+      : undefined;
+  const additionalBehaviors: Record<string, cloudfront.BehaviorOptions> = {};
+  for (const [pattern, behavior] of Object.entries(cachedBehaviors)) {
+    additionalBehaviors[pattern] = cachedFunction
+      ? {
+          ...behavior,
+          functionAssociations: [
+            { function: cachedFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+          ],
+        }
+      : behavior;
+  }
+  for (const pattern of uncachedPatterns) {
     if (pattern in additionalBehaviors) throw new Error(`Duplicate cache behavior path pattern: ${pattern}`);
     additionalBehaviors[pattern] = uncached;
   }
@@ -168,5 +202,15 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     { id: "AwsSolutions-APIG4", reason: "Authorization is enforced by the application (sessions, OAuth tokens); health and public routes are unauthenticated by design." },
   ]);
 
-  return { httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames: domain.domainNames };
+  return {
+    httpApi,
+    integration,
+    distribution,
+    spaRewriteFunction,
+    apiOrigin,
+    domainNames: domain.domainNames,
+    ...(keyValueStore
+      ? { viewerGate: { keyValueStore, function: spaRewriteFunction, cachedFunction } }
+      : {}),
+  };
 }
