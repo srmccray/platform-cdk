@@ -23,3 +23,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0019 (Complete)**: [`0019-add-createscheduledinvocation-for-eventbridge-sche`](complete/0019-add-createscheduledinvocation-for-eventbridge-sche.md)
 - **TASK-0020 (Complete)**: [`0020-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - **TASK-0021 (Complete)**: [`0021-document-release-driving-commit-messages-and-automa`](complete/0021-document-release-driving-commit-messages-and-automa.md)
+- **TASK-0022 (Refined)**: [`0022-keep-auto-merge-pin-prs-up-to-date-with-main`](refined/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
