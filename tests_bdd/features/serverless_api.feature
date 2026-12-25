@@ -1,4 +1,4 @@
-Feature: ARM64 container Lambda, storage, and standard outputs (US-0003, TASK-0007, TASK-0008, TASK-0009)
+Feature: ARM64 container Lambda, storage, standard outputs, and scheduling (US-0003, TASK-0007, TASK-0008, TASK-0009, TASK-0019)
 
   Scenario: Site bucket and ECR repository enforce secure defaults
     Given createSiteBucket and createApiRepository called with default options
@@ -18,3 +18,14 @@ Feature: ARM64 container Lambda, storage, and standard outputs (US-0003, TASK-00
     When Dev synthesizes the template
     Then outputs SiteBucketName, DistributionId, LambdaFunctionName, EcrRepositoryUri, DomainUrl, CloudFrontUrl, and HttpApiEndpoint exist
     And legacy aliases PortalBucketName, CustomDomainUrl, and HttpApiUrl appear only when requested
+
+  Scenario: Schedule targets the live alias, not $LATEST
+    Given a stack composing createContainerFunction and createScheduledInvocation with rate(1 hour)
+    When Dev synthesizes the template
+    Then one AWS::Scheduler::Schedule targets the live alias ARN with the given payload and a retry policy
+    And the scheduler role may invoke only that alias and send only to its dead-letter queue
+
+  Scenario: Invalid schedule expressions fail at synth time
+    Given createScheduledInvocation called with a malformed rate, cron or at expression
+    When Dev synthesizes the template
+    Then construction throws an error naming the expression
