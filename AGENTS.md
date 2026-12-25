@@ -55,7 +55,17 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 5. **Committed Deterministic `dist/` for `ignore-scripts=true` Consumers (`ADR-0014`)**:
    - Always run `npm run build` and verify `git diff --exit-code dist` (`npm run check:dist`) so downstream repos installing `git+https://github.com/srmccray/platform-cdk.git#<40-char-sha>` with `npm ci --ignore-scripts` can import compiled `.js` and `.d.ts` files without install-time build scripts.
 6. **Locked Exact Versions & Cooldown (`ADR-0011`, `.npmrc`)**:
-   - Keep `.npmrc` configured with `ignore-scripts=true`, `save-exact=true`, and `package-lock=true`; pin all GitHub Actions to 40-char SHAs; keep `open-pull-requests-limit: 0` in `.github/dependabot.yml` with a `>= 7 day` release-age cooldown on periodic human-reviewed updates.
+   - Keep `.npmrc` configured with `ignore-scripts=true`, `save-exact=true`, and `package-lock=true`; pin all GitHub Actions to 40-char SHAs; keep `open-pull-requests-limit: 0` in `.github/dependabot.yml` with a `>= 7 day` release-age cooldown on periodic human-reviewed updates of third-party dependencies. First-party `srmccray/*` pins are bumped automatically (ADR-0017, below).
+7. **Release-Driving Commit Messages (ADR-0017, platform-ci ADR-0016)**:
+   - Every green push to `main` is tagged from the conventional-commit subjects since the last release tag, and the release is pushed into identity-service, movie-ranking-v2 and local-weather as pin-bump PRs that **auto-merge unless the bump is major**. The subject you write decides what ships:
+     - `feat(...)` → minor; `fix(...)`, `perf(...)`, `revert(...)` → patch; `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style` → no release.
+     - Any change a consumer could break on (removed or renamed exports and props, changed defaults, changed construct ids or CloudFormation logical ids (those replace live resources), or new `aws-cdk-lib`/`constructs` peer versions) **must** be `type(scope)!: ...` or carry a `BREAKING CHANGE: <what consumers must change>` footer. That makes a major release, which leaves auto-merge off downstream. When unsure, mark it breaking.
+     - `spec-ops worktree finish` keeps your branch's first commit subject only when it names the task (`fix(task-0021): ...`, `feat(task-0021)!: ...`); otherwise it writes `feat(task-XXXX): <title>`, which is a minor release. With PR squash-merges the PR title becomes the subject: give it the same type.
+   - Before merging, `uv run platform-ci release next-version` shows the release your commits will cut.
+8. **Automated First-Party Pin Bumps (ADR-0017, platform-ci ADR-0016)**:
+   - `platform-pins/<provider>` PRs from `srmccray-platform-pins[bot]` move `srmccray/*` SHA pins (with `# <tag>` comments) and lockfiles, and pass `specops-guard --verify-pr` without a `SpecOps-Task` trailer (`first_party_owners`). Non-major bumps auto-merge once every required check passes, including `pr-aws-preflight`; a major bump waits for review. Read the provider's release notes and the `cdk diff` before merging it.
+   - Don't hand-edit first-party SHAs or add a task just to bump one. To pin a specific release, run the **Bump first-party pins** workflow (`workflow_dispatch`), or locally `uv run platform-ci bump-pins --repo srmccray/<name> --sha <sha> --tag <tag>` followed by `uv lock` and `npm --prefix <dir> install --package-lock-only --ignore-scripts`.
+   - Third-party dependencies are unchanged: `open-pull-requests-limit: 0`, a `>= 7 day` cooldown, human-reviewed updates.
 <!-- END CUSTOM INVARIANTS -->
 
 ---
