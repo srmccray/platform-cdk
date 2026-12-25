@@ -21,3 +21,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0017 (Complete)**: [`0017-upstream-platform-ci-hooks-compatibility-with-spec`](complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
 - **TASK-0018 (Complete)**: [`0018-agent-first-polyrepo-documentation-with-drift-gates`](complete/0018-agent-first-polyrepo-documentation-with-drift-gates.md)
 - **TASK-0019 (Complete)**: [`0019-add-createscheduledinvocation-for-eventbridge-sche`](complete/0019-add-createscheduledinvocation-for-eventbridge-sche.md)
+- **TASK-0020 (Refined)**: [`0020-adopt-tagged-first-party-releases-and-auto-merged-p`](refined/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)

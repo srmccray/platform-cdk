@@ -48,3 +48,4 @@ component: serverless_api
 - [`TASK-0015`: Execute identity-service zero-replacement cutover onto SHA-pinned platform-cdk](../../backlog/complete/0015-execute-identity-service-zero-replacement-cutover-.md)
 - [`TASK-0016`: Upstream spec-ops secret scanner false positive on npm lockfile SRI integrity hashes](../../backlog/complete/0016-upstream-spec-ops-secret-scanner-false-positive-on.md)
 - [`TASK-0017`: Upstream platform-ci hooks compatibility with spec-ops worktree finish and TypeScript repos](../../backlog/complete/0017-upstream-platform-ci-hooks-compatibility-with-spec.md)
+- [`TASK-0020`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/refined/0020-adopt-tagged-first-party-releases-and-auto-merged-p.md)
