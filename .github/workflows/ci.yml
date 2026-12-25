@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python, uv & Node (platform-ci)
-        uses: srmccray/platform-ci/actions/setup-toolchain@cbe8dd460130e173b90ab653d7832ffef7eae526
+        uses: srmccray/platform-ci/actions/setup-toolchain@ca804c493978ec416ba59906e7e1382141767790 # v0.1.0
         with:
           setup-node: "true"
           node-version: "22"
