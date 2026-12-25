@@ -42,14 +42,14 @@ def test_consume_recorded_release() -> None:
     """Bound scenario (steps below)."""
 
 
-@given("the README example stack and the recorded v0.1.0 SHA", target_fixture="release")
+@given("the README example stack and the recorded v0.2.0 SHA", target_fixture="release")
 def release(tmp_path: Path) -> dict[str, object]:
     if not (REPO_ROOT / "node_modules").exists():
         pytest.skip("node_modules not installed")
     row = re.search(
-        r"^\| 0\.1\.0 \| `v0\.1\.0` \| `([0-9a-f]{40})` \|", RELEASES.read_text(), re.MULTILINE
+        r"^\| 0\.2\.0 \| `v0\.2\.0` \| `([0-9a-f]{40})` \|", RELEASES.read_text(), re.MULTILINE
     )
-    assert row, "docs/reference/releases.md does not record a 40-char SHA for v0.1.0"
+    assert row, "docs/reference/releases.md does not record a 40-char SHA for v0.2.0"
     sha = row.group(1)
     assert _run(REPO_ROOT, "git", "merge-base", "--is-ancestor", sha, "HEAD").returncode == 0, sha
     example = EXAMPLE.search(README.read_text())

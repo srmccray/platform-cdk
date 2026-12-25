@@ -7,9 +7,10 @@ Newest release last. The **Contents** column states the consumer impact of each 
 | Version | Tag | Commit SHA | Contents |
 |---|---|---|---|
 | 0.1.0 | `v0.1.0` | `3884a30dc09cfa2dc8f21c56947c4fb09e1250a1` | Initial release; consumed by identity-service and movie-ranking-v2 (both zero-replacement). OIDC roles and standalone stack, optional custom domain, edge routing (throttles, cached behaviors), site bucket, ECR repository, ARM64 container Lambda, standard outputs, `ApiMonitoring`; consumer-parity and cdk-nag suites; dogfooded platform-ci CI. |
+| 0.2.0 | `v0.2.0` | `7f2192fc450d33fcb33156b9bb7074d35a28441f` | Additive. New `createScheduledInvocation` (TASK-0019): an EventBridge Scheduler `CfnSchedule` that invokes a function's live alias, with a least-privilege role (trusted by `scheduler.amazonaws.com`, conditioned on `aws:SourceAccount`, `lambda:InvokeFunction` on the target only) and an optional SSE-SQS dead-letter queue. Consumers that do not call it get unchanged templates (no-op bump for identity-service and movie-ranking-v2). First consumer: local-weather. |
 
 ```bash
-npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#3884a30dc09cfa2dc8f21c56947c4fb09e1250a1"
+npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#7f2192fc450d33fcb33156b9bb7074d35a28441f"
 npm install --ignore-scripts
 ```
 

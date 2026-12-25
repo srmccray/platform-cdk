@@ -53,7 +53,7 @@ The split: **platform-cdk** defines *what* gets deployed, **platform-ci** define
 
 1. **Resolve the release SHA** from [releases](docs/reference/releases.md), never a branch or tag:
    ```bash
-   PLATFORM_CDK_SHA=3884a30dc09cfa2dc8f21c56947c4fb09e1250a1   # v0.1.0; check releases.md for newer
+   PLATFORM_CDK_SHA=7f2192fc450d33fcb33156b9bb7074d35a28441f   # v0.2.0; check releases.md for newer
    ```
 2. **Pin it in `infra/`** without lifecycle scripts, using `npm pkg set` (see [Install](#install-sha-pinned-no-lifecycle-scripts)).
 3. **Write `infra/bin/app.ts`** from the [compiled agent stack template](docs/how-to/agent-new-project-onboarding.md#3-write-the-stack-from-the-template). Use the defaults and pass no `ids` overrides.

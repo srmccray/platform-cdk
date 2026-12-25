@@ -17,12 +17,12 @@ The `.npmrc` matches what `platform-ci supply-chain` requires of every Node dire
 ## Step 2: Pin platform-cdk and its peers
 
 ```bash
-npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#3884a30dc09cfa2dc8f21c56947c4fb09e1250a1"
+npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#7f2192fc450d33fcb33156b9bb7074d35a28441f"
 npm install --ignore-scripts aws-cdk-lib@2.279.0 constructs@10.8.1
 npm install --ignore-scripts --save-dev aws-cdk@2.1151.0 typescript@5.9.3 ts-node@10.9.2 @types/node@22.20.8
 ```
 
-`3884a30…` is v0.1.0. [Releases](../reference/releases.md) lists newer SHAs. The pin is written with `npm pkg set` because `npm install <git-url>` would store `github:` shorthand, which the supply-chain gate rejects.
+`7f2192f…` is v0.2.0. [Releases](../reference/releases.md) lists newer SHAs. The pin is written with `npm pkg set` because `npm install <git-url>` would store `github:` shorthand, which the supply-chain gate rejects.
 
 ## Step 3: Add the CDK and TypeScript config
 
