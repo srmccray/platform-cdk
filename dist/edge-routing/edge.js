@@ -43,6 +43,7 @@ const origins = __importStar(require("aws-cdk-lib/aws-cloudfront-origins"));
 const core_1 = require("../core");
 const domain_1 = require("../domain");
 const cached_behaviors_1 = require("./cached-behaviors");
+const security_headers_1 = require("./security-headers");
 const spa_1 = require("./spa");
 const throttles_1 = require("./throttles");
 const viewer_gate_1 = require("./viewer-gate");
@@ -105,6 +106,10 @@ function createEdgeRouting(scope, props) {
         : new cloudfront.Function(scope, ids.spaRewriteFunctionId, {
             code: cloudfront.FunctionCode.fromInline(spa_1.SPA_REWRITE_CODE),
         });
+    const securityHeadersPolicy = props.securityHeaders
+        ? (0, security_headers_1.createSecurityHeadersPolicy)(scope, props.securityHeaders)
+        : undefined;
+    const withHeaders = (b) => securityHeadersPolicy ? { ...b, responseHeadersPolicy: securityHeadersPolicy } : b;
     const uncached = {
         origin: apiOrigin,
         allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
@@ -118,33 +123,33 @@ function createEdgeRouting(scope, props) {
         : undefined;
     const additionalBehaviors = {};
     for (const [pattern, behavior] of Object.entries(cachedBehaviors)) {
-        additionalBehaviors[pattern] = cachedFunction
+        additionalBehaviors[pattern] = withHeaders(cachedFunction
             ? {
                 ...behavior,
                 functionAssociations: [
                     { function: cachedFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
                 ],
             }
-            : behavior;
+            : behavior);
     }
     for (const pattern of uncachedPatterns) {
         if (pattern in additionalBehaviors)
             throw new Error(`Duplicate cache behavior path pattern: ${pattern}`);
-        additionalBehaviors[pattern] = uncached;
+        additionalBehaviors[pattern] = withHeaders(uncached);
     }
     const domain = (0, domain_1.resolveCustomDomain)(scope, props);
     const distribution = new cloudfront.Distribution(scope, ids.distributionId, {
         defaultRootObject: "index.html",
         domainNames: domain.domainNames,
         certificate: domain.certificate,
-        defaultBehavior: {
+        defaultBehavior: withHeaders({
             origin: siteOrigin,
             viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
             cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
             functionAssociations: [
                 { function: spaRewriteFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
             ],
-        },
+        }),
         additionalBehaviors,
     });
     (0, domain_1.attachAliasRecords)(scope, distribution, props.domainName, domain.hostedZone);
@@ -171,5 +176,6 @@ function createEdgeRouting(scope, props) {
         ...(keyValueStore
             ? { viewerGate: { keyValueStore, function: spaRewriteFunction, cachedFunction } }
             : {}),
+        ...(securityHeadersPolicy ? { securityHeadersPolicy } : {}),
     };
 }
