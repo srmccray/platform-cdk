@@ -8,6 +8,7 @@ import type * as s3 from "aws-cdk-lib/aws-s3";
 import { type LogicalIdOverrides, resolveLogicalIds, resolveStage, suppressNagRules } from "../core";
 import { type CustomDomainInput, attachAliasRecords, resolveCustomDomain } from "../domain";
 import { type CachedBehaviorSpecs, buildCachedBehaviors } from "./cached-behaviors";
+import { type SecurityHeadersProps, createSecurityHeadersPolicy } from "./security-headers";
 import { SPA_REWRITE_CODE } from "./spa";
 import { type RouteThrottle, type RouteThrottles, applyRouteThrottles } from "./throttles";
 import { type ViewerGateProps, type ViewerGateResult, createGateFunction, resolveViewerGate } from "./viewer-gate";
@@ -73,6 +74,11 @@ export interface EdgeRoutingProps extends CustomDomainInput {
    * valid HS256 site cookie; uncached API paths stay open. Unset, nothing changes.
    */
   readonly viewerGate?: ViewerGateProps;
+  /**
+   * Opt-in security response headers (TASK-0025): one ResponseHeadersPolicy on every
+   * behaviour with the consumer's CSP (enforced or report-only). Unset, nothing changes.
+   */
+  readonly securityHeaders?: SecurityHeadersProps;
   /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
   readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }
@@ -86,6 +92,8 @@ export interface EdgeRoutingResult {
   readonly domainNames?: string[];
   /** Present when `viewerGate` is set; `spaRewriteFunction` is then the composed gate. */
   readonly viewerGate?: ViewerGateResult;
+  /** Present when `securityHeaders` is set; attached to every behaviour. */
+  readonly securityHeadersPolicy?: cloudfront.ResponseHeadersPolicy;
 }
 
 function apiOriginFor(scope: cdk.Stack, httpApi: apigwv2.HttpApi, strategy: ApiOriginDomainStrategy): cloudfront.IOrigin {
@@ -139,6 +147,12 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
           code: cloudfront.FunctionCode.fromInline(SPA_REWRITE_CODE),
         });
 
+  const securityHeadersPolicy = props.securityHeaders
+    ? createSecurityHeadersPolicy(scope, props.securityHeaders)
+    : undefined;
+  const withHeaders = (b: cloudfront.BehaviorOptions): cloudfront.BehaviorOptions =>
+    securityHeadersPolicy ? { ...b, responseHeadersPolicy: securityHeadersPolicy } : b;
+
   const uncached: cloudfront.BehaviorOptions = {
     origin: apiOrigin,
     allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
@@ -158,18 +172,20 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
       : undefined;
   const additionalBehaviors: Record<string, cloudfront.BehaviorOptions> = {};
   for (const [pattern, behavior] of Object.entries(cachedBehaviors)) {
-    additionalBehaviors[pattern] = cachedFunction
-      ? {
-          ...behavior,
-          functionAssociations: [
-            { function: cachedFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
-          ],
-        }
-      : behavior;
+    additionalBehaviors[pattern] = withHeaders(
+      cachedFunction
+        ? {
+            ...behavior,
+            functionAssociations: [
+              { function: cachedFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+            ],
+          }
+        : behavior,
+    );
   }
   for (const pattern of uncachedPatterns) {
     if (pattern in additionalBehaviors) throw new Error(`Duplicate cache behavior path pattern: ${pattern}`);
-    additionalBehaviors[pattern] = uncached;
+    additionalBehaviors[pattern] = withHeaders(uncached);
   }
 
   const domain = resolveCustomDomain(scope, props);
@@ -177,14 +193,14 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     defaultRootObject: "index.html",
     domainNames: domain.domainNames,
     certificate: domain.certificate,
-    defaultBehavior: {
+    defaultBehavior: withHeaders({
       origin: siteOrigin,
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
       functionAssociations: [
         { function: spaRewriteFunction, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
       ],
-    },
+    }),
     additionalBehaviors,
   });
   attachAliasRecords(scope, distribution, props.domainName, domain.hostedZone);
@@ -212,5 +228,6 @@ export function createEdgeRouting(scope: cdk.Stack, props: EdgeRoutingProps): Ed
     ...(keyValueStore
       ? { viewerGate: { keyValueStore, function: spaRewriteFunction, cachedFunction } }
       : {}),
+    ...(securityHeadersPolicy ? { securityHeadersPolicy } : {}),
   };
 }

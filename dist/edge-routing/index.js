@@ -20,3 +20,4 @@ __exportStar(require("./spa"), exports);
 __exportStar(require("./cached-behaviors"), exports);
 __exportStar(require("./throttles"), exports);
 __exportStar(require("./viewer-gate"), exports);
+__exportStar(require("./security-headers"), exports);

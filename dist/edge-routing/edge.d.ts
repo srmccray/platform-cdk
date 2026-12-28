@@ -7,6 +7,7 @@ import type * as s3 from "aws-cdk-lib/aws-s3";
 import { type LogicalIdOverrides } from "../core";
 import { type CustomDomainInput } from "../domain";
 import { type CachedBehaviorSpecs } from "./cached-behaviors";
+import { type SecurityHeadersProps } from "./security-headers";
 import { type RouteThrottle, type RouteThrottles } from "./throttles";
 import { type ViewerGateProps, type ViewerGateResult } from "./viewer-gate";
 export declare const DEFAULT_EDGE_IDS: {
@@ -61,6 +62,11 @@ export interface EdgeRoutingProps extends CustomDomainInput {
      * valid HS256 site cookie; uncached API paths stay open. Unset, nothing changes.
      */
     readonly viewerGate?: ViewerGateProps;
+    /**
+     * Opt-in security response headers (TASK-0025): one ResponseHeadersPolicy on every
+     * behaviour with the consumer's CSP (enforced or report-only). Unset, nothing changes.
+     */
+    readonly securityHeaders?: SecurityHeadersProps;
     /** Hook to customize the HTTP API (e.g. throttling) after routes exist. */
     readonly configureHttpApi?: (httpApi: apigwv2.HttpApi, integration: HttpLambdaIntegration) => void;
 }
@@ -73,6 +79,8 @@ export interface EdgeRoutingResult {
     readonly domainNames?: string[];
     /** Present when `viewerGate` is set; `spaRewriteFunction` is then the composed gate. */
     readonly viewerGate?: ViewerGateResult;
+    /** Present when `securityHeaders` is set; attached to every behaviour. */
+    readonly securityHeadersPolicy?: cloudfront.ResponseHeadersPolicy;
 }
 /**
  * Scope-attaching factory (ADR-0013): HTTP API v2, CloudFront distribution with

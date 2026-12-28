@@ -43,7 +43,7 @@ Import everything from the package root: `import { createEdgeRouting } from "@sr
 
 ## Edge routing (`src/edge-routing`)
 
-`createEdgeRouting(scope: cdk.Stack, props)` → `{ httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames, viewerGate? }`
+`createEdgeRouting(scope: cdk.Stack, props)` → `{ httpApi, integration, distribution, spaRewriteFunction, apiOrigin, domainNames, viewerGate?, securityHeadersPolicy? }`
 
 | Prop | Default | Notes |
 |---|---|---|
@@ -55,6 +55,7 @@ Import everything from the package root: `import { createEdgeRouting } from "@sr
 | `routeThrottles`, `defaultRouteThrottle` | none | `{ "POST /v1/login": { rateLimit, burstLimit } }`; stage default throttle. |
 | `apiOriginDomain` | `"fn-split"` | `"execute-api"` reproduces identity-service's `<apiId>.execute-api.<region>.amazonaws.com`. |
 | `viewerGate` | none | Opt-in sign-in gate (see [Viewer gate](#viewer-gate)). Unset, the template is unchanged. |
+| `securityHeaders` | none | Opt-in response headers policy on every behaviour (see [Security headers](#security-headers)). Unset, the template is unchanged. |
 | `configureHttpApi(httpApi, integration)` | — | Escape hatch for extra routes; add your own `AwsSolutions-APIG4` reason. |
 | `ids` | `DEFAULT_EDGE_IDS`: `HttpApi`, `ApiLambdaIntegration`, `SiteDistribution`, `SpaRewriteFunction` | Plus `explicitOacId` (identity: `PortalOAC`). |
 | domain props | — | As `CustomDomainInput`. |
@@ -89,6 +90,28 @@ The function looks up `secret` under `kid` in the `KeyValueStore` (`ViewerGateKe
 - `viewerGateCode` and `ViewerGateCodeOptions` (the generated source)
 - `resolveViewerGate`, `createGateFunction`, `matchesPathPattern`
 - `CLOUDFRONT_FUNCTION_MAX_BYTES` (10 KB)
+
+### Security headers
+
+`securityHeaders: { contentSecurityPolicy, reportOnly?, permissionsPolicy?, policyId? }` attaches one CloudFront `ResponseHeadersPolicy` (logical id `SecurityHeadersPolicy` by default) to the default behaviour, every cached behaviour and every uncached API behaviour (TASK-0025).
+
+**Headers.** Every one overrides the origin's value.
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | Your `contentSecurityPolicy`. There is no default, because only you know your origins. |
+| `Content-Security-Policy-Report-Only` | The same string instead, when `reportOnly: true` (sent as a custom header). |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `X-Frame-Options` | `DENY` |
+| `Permissions-Policy` | `permissionsPolicy`, default `camera=(), microphone=(), geolocation=()` |
+
+**Validation.** An empty value, or one over CloudFront's 1783-character header limit (`RESPONSE_HEADER_MAX_CHARS`), throws at synth.
+
+**Rolling out a CSP.** Deploy first with `reportOnly: true` and watch the browser console, or a `securitypolicyviolation` listener in your end-to-end tests. Once nothing reports, remove `reportOnly` to enforce.
+
+**What you get back.** `result.securityHeadersPolicy`. Also exported: `SecurityHeadersProps`, `createSecurityHeadersPolicy`, `DEFAULT_PERMISSIONS_POLICY`, `CSP_REPORT_ONLY_HEADER`, `RESPONSE_HEADER_MAX_CHARS`.
 
 ## Serverless API (`src/serverless-api`)
 
@@ -144,6 +167,7 @@ Every type is exported for consumers that build props objects or wrap factories.
 | Edge routing | `RouteThrottle`, `RouteThrottles` | `{ rateLimit, burstLimit }`; a map keyed by route key such as `"POST /v1/login"`. |
 | Edge routing | `CachedBehaviorSpec`, `CachedBehaviorSpecs` | One cached behavior; a map keyed by path pattern. |
 | Edge routing | `ViewerGateProps`, `ViewerGateResult`, `ViewerGateCodeOptions` | The `viewerGate` prop, its result, and the options of `viewerGateCode`. |
+| Edge routing | `SecurityHeadersProps` | The `securityHeaders` prop. |
 | Serverless API | `SiteBucketProps`, `ApiRepositoryProps` | Props of `createSiteBucket` and `createApiRepository`. |
 | Serverless API | `ContainerFunctionProps`, `ContainerFunctionResult` | Props of `createContainerFunction`; its result, `{ fn, liveAlias }`. |
 | Serverless API | `ContainerCodeSource`, `AssetCodeSource`, `EcrCodeSource` | The `code` union: `{ kind: "asset", directory, exclude? }` or `{ kind: "ecr", repository, tagOrDigest? }`. |
