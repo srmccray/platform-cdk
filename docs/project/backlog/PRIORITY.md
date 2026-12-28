@@ -26,3 +26,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0022 (Complete)**: [`0022-keep-auto-merge-pin-prs-up-to-date-with-main`](complete/0022-keep-auto-merge-pin-prs-up-to-date-with-main.md)
 - **TASK-0023 (Complete)**: [`0023-opt-in-viewer-gate-on-createedgerouting`](complete/0023-opt-in-viewer-gate-on-createedgerouting.md)
 - **TASK-0024 (Complete)**: [`0024-register-project-template-in-release-consumers`](complete/0024-register-project-template-in-release-consumers.md)
+- **TASK-0025 (Refined)**: [`0025-opt-in-security-response-headers-on-createedgerouting`](refined/0025-opt-in-security-response-headers-on-createedgerouting.md)
