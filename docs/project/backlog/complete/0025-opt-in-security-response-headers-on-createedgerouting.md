@@ -1,7 +1,8 @@
 ---
 id: '0025'
 title: "Opt-in security response headers on createEdgeRouting"
-status: Refined
+status: Complete
+prs: ["#24", "#25"]
 created: 2026-12-27
 target_bc: edge_routing
 dependencies: []
@@ -67,3 +68,11 @@ Scenario: Leaving the prop out changes nothing
 3. `dist/` is rebuilt (`npm run check:dist`).
 4. `docs/` documents `securityHeaders`, including the report-only rollout.
 5. `npm test`, `uv run pytest` and `uv run spec-ops health` pass.
+
+## Completion Evidence (2026-12-27)
+
+Released in **v0.4.0** (`ba55b44d6cf1b1d69de25f33c9c6cffab3991e52`).
+
+- Without `securityHeaders`, templates are unchanged and the parity fixtures still match.
+- 6 tests in `tests/edge-security-headers.test.ts`: every behaviour references the one policy, report-only, an unchanged default, validation, a byte-for-byte property, and cdk-nag clean.
+- Consumed by local-weather TASK-0053 through the auto-merged pin PR (local-weather #71).
